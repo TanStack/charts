@@ -356,6 +356,7 @@ Each entry records:
 | F-317 | Time-ranged bars cannot inset only their lane edges            | API                   | monitoring |
 | F-318 | HTML tooltip visibility had no delay lifecycle                 | API                   | resolved   |
 | F-319 | Dense point charts had no shipped spatial index                | API                   | monitoring |
+| F-320 | Crowded pie labels overlapped                                  | API                   | resolved   |
 
 ## Findings
 
@@ -9489,3 +9490,21 @@ Each entry records:
 - Friction: the large-data guide asked for a `spatialIndex`; core had none.
 - Decision: ship opt-in `gridSpatialIndex`, equal to the linear scan.
 - Verification: seeded tests compare it with `nearestPoint`.
+
+### F-320 - Crowded pie labels overlapped
+
+- Status: resolved
+- Severity: medium
+- Owner: API
+- Observed in: a production pie with many small adjacent slices. The
+  `radialRule` plus `radialText` composition placed every label on its slice
+  angle, so neighboring labels overlapped. The application needed its own
+  pixel layout, connector paths, and hiding rules outside the polar mark.
+- Decision: add `radialLabels`, which stacks labels on each side of the
+  center, moves overlapping labels apart as little as possible, and hides the
+  lowest-priority labels when they do not fit. `maxShift` optionally hides
+  labels that would move too far from their slice.
+- Verification: unit tests cover ideal placement, minimal spreading, capacity
+  hiding by priority, `maxShift`, vertical bounds, and connector geometry. A
+  rendered chart test covers non-overlapping labels per side and hiding the
+  smallest slices on a short chart.
