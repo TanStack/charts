@@ -1,6 +1,6 @@
 {
   "name": "@tanstack/charts",
-  "version": "1.1.0",
+  "version": "1.5.0",
   "private": false,
   "license": "MIT",
   "keywords": [
@@ -51,9 +51,9 @@
     "preact": ">=10",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
-    "react-native": "^0.86.0",
+    "react-native": "^0.86.0 || ^0.88.0",
     "react-native-svg": ">=15.15.4 <16",
-    "solid-js": ">=1.8",
+    "solid-js": "^1.8",
     "svelte": "^5.20.0",
     "vue": ">=3.5"
   },
@@ -122,6 +122,7 @@
     "./band": "./src/band.ts",
     "./box": "./src/box.ts",
     "./canvas": "./src/canvas.ts",
+    "./layers": "./src/layers.ts",
     "./crosshair": "./src/crosshair.ts",
     "./cursor": "./src/cursor-public.ts",
     "./cursor/host": "./src/cursor-host.ts",
@@ -155,6 +156,7 @@
     "./lit": "./src/lit.ts",
     "./motion": "./src/motion.ts",
     "./motion/definition": "./src/motion-definition.ts",
+    "./motion/lite": "./src/motion-lite.ts",
     "./network/force": "./src/network-force.ts",
     "./network/sankey": "./src/network-sankey.ts",
     "./octane": "./src/octane.ts",
@@ -185,6 +187,7 @@
     "./scales/linear": "./src/scales-linear.ts",
     "./scales/ordinal": "./src/scales-ordinal.ts",
     "./scales/point": "./src/scales-point.ts",
+    "./scales/time": "./src/scales-time.ts",
     "./scene": "./src/scene.ts",
     "./solid": "./src/solid.ts",
     "./svg": "./src/svg.ts",
@@ -277,6 +280,10 @@
       "./canvas": {
         "types": "./dist/canvas.d.ts",
         "import": "./dist/canvas.js"
+      },
+      "./layers": {
+        "types": "./dist/layers.d.ts",
+        "import": "./dist/layers.js"
       },
       "./crosshair": {
         "types": "./dist/crosshair.d.ts",
@@ -410,6 +417,10 @@
       "./motion/definition": {
         "types": "./dist/motion-definition.d.ts",
         "import": "./dist/motion-definition.js"
+      },
+      "./motion/lite": {
+        "types": "./dist/motion-lite.d.ts",
+        "import": "./dist/motion-lite.js"
       },
       "./network/force": {
         "types": "./dist/network-force.d.ts",
@@ -567,6 +578,10 @@
       "./scales/point": {
         "types": "./dist/scales/point.d.ts",
         "import": "./dist/scales/point.js"
+      },
+      "./scales/time": {
+        "types": "./dist/scales/time.d.ts",
+        "import": "./dist/scales/time.js"
       },
       "./scene": {
         "types": "./dist/scene.d.ts",

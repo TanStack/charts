@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-10-14T00:02:00.663Z",
+  "generatedAt": "2026-10-14T04:50:28.604Z",
   "packageVersions": {
     "tanstack": "1.1.0",
     "chartjs": "4.5.1",
@@ -11,8 +11,8 @@
   "sources": {
     "tanstack": {
       "kind": "workspace",
-      "revision": "3f579fd6a4057b444eb35baf7d3eb1d95347f66f",
-      "inputDigest": "sha256:a407dcfc0ad7cdda7e2869906d33cda8af55faa4a93d4a5512cd9b1ac1f1f337"
+      "revision": "47de34c90fa6570ecfcead69a2c7dc09b2e207a7",
+      "inputDigest": "sha256:ed07bcce8eee54157b8320f0f34c200b1e7b731cc507dd29934a7afd2ca56424"
     },
     "chartjs": {
       "kind": "package",
@@ -45,88 +45,88 @@
   },
   "bundles": {
     "tanstack-line-basic": {
-      "minifiedBytes": 119267,
-      "gzipBytes": 43235,
-      "brotliBytes": 38218,
-      "incrementalGzipBytes": 43235,
-      "incrementalBrotliBytes": 38218
+      "minifiedBytes": 119266,
+      "gzipBytes": 43213,
+      "brotliBytes": 38182,
+      "incrementalGzipBytes": 43213,
+      "incrementalBrotliBytes": 38182
     },
     "tanstack-line-interactive": {
-      "minifiedBytes": 125014,
-      "gzipBytes": 45149,
-      "brotliBytes": 39762,
-      "incrementalGzipBytes": 45149,
-      "incrementalBrotliBytes": 39762
+      "minifiedBytes": 125013,
+      "gzipBytes": 45122,
+      "brotliBytes": 39724,
+      "incrementalGzipBytes": 45122,
+      "incrementalBrotliBytes": 39724
     },
     "tanstack-line-advanced": {
-      "minifiedBytes": 132210,
-      "gzipBytes": 47475,
-      "brotliBytes": 41789,
-      "incrementalGzipBytes": 47475,
-      "incrementalBrotliBytes": 41789
+      "minifiedBytes": 132209,
+      "gzipBytes": 47460,
+      "brotliBytes": 41713,
+      "incrementalGzipBytes": 47460,
+      "incrementalBrotliBytes": 41713
     },
     "tanstack-bar-basic": {
-      "minifiedBytes": 131706,
-      "gzipBytes": 47939,
-      "brotliBytes": 42142,
-      "incrementalGzipBytes": 47939,
-      "incrementalBrotliBytes": 42142
+      "minifiedBytes": 131703,
+      "gzipBytes": 47916,
+      "brotliBytes": 42081,
+      "incrementalGzipBytes": 47916,
+      "incrementalBrotliBytes": 42081
     },
     "tanstack-bar-interactive": {
-      "minifiedBytes": 136312,
-      "gzipBytes": 49330,
-      "brotliBytes": 43308,
-      "incrementalGzipBytes": 49330,
-      "incrementalBrotliBytes": 43308
+      "minifiedBytes": 136309,
+      "gzipBytes": 49311,
+      "brotliBytes": 43248,
+      "incrementalGzipBytes": 49311,
+      "incrementalBrotliBytes": 43248
     },
     "tanstack-bar-advanced": {
-      "minifiedBytes": 136651,
-      "gzipBytes": 49477,
-      "brotliBytes": 43410,
-      "incrementalGzipBytes": 49477,
-      "incrementalBrotliBytes": 43410
+      "minifiedBytes": 136648,
+      "gzipBytes": 49455,
+      "brotliBytes": 43379,
+      "incrementalGzipBytes": 49455,
+      "incrementalBrotliBytes": 43379
     },
     "tanstack-area-basic": {
-      "minifiedBytes": 124447,
-      "gzipBytes": 45263,
-      "brotliBytes": 40064,
-      "incrementalGzipBytes": 45263,
-      "incrementalBrotliBytes": 40064
+      "minifiedBytes": 124446,
+      "gzipBytes": 45243,
+      "brotliBytes": 39958,
+      "incrementalGzipBytes": 45243,
+      "incrementalBrotliBytes": 39958
     },
     "tanstack-area-interactive": {
-      "minifiedBytes": 130202,
-      "gzipBytes": 47108,
-      "brotliBytes": 41537,
-      "incrementalGzipBytes": 47108,
-      "incrementalBrotliBytes": 41537
+      "minifiedBytes": 130201,
+      "gzipBytes": 47092,
+      "brotliBytes": 41523,
+      "incrementalGzipBytes": 47092,
+      "incrementalBrotliBytes": 41523
     },
     "tanstack-area-advanced": {
-      "minifiedBytes": 137574,
-      "gzipBytes": 49519,
-      "brotliBytes": 43593,
-      "incrementalGzipBytes": 49519,
-      "incrementalBrotliBytes": 43593
+      "minifiedBytes": 137573,
+      "gzipBytes": 49501,
+      "brotliBytes": 43577,
+      "incrementalGzipBytes": 49501,
+      "incrementalBrotliBytes": 43577
     },
     "tanstack-scatter-basic": {
-      "minifiedBytes": 120320,
-      "gzipBytes": 43597,
-      "brotliBytes": 38595,
-      "incrementalGzipBytes": 43597,
-      "incrementalBrotliBytes": 38595
+      "minifiedBytes": 120319,
+      "gzipBytes": 43574,
+      "brotliBytes": 38528,
+      "incrementalGzipBytes": 43574,
+      "incrementalBrotliBytes": 38528
     },
     "tanstack-scatter-interactive": {
-      "minifiedBytes": 126071,
-      "gzipBytes": 45498,
-      "brotliBytes": 40045,
-      "incrementalGzipBytes": 45498,
-      "incrementalBrotliBytes": 40045
+      "minifiedBytes": 126070,
+      "gzipBytes": 45472,
+      "brotliBytes": 40050,
+      "incrementalGzipBytes": 45472,
+      "incrementalBrotliBytes": 40050
     },
     "tanstack-scatter-advanced": {
-      "minifiedBytes": 126087,
-      "gzipBytes": 45504,
-      "brotliBytes": 40133,
-      "incrementalGzipBytes": 45504,
-      "incrementalBrotliBytes": 40133
+      "minifiedBytes": 126086,
+      "gzipBytes": 45479,
+      "brotliBytes": 40072,
+      "incrementalGzipBytes": 45479,
+      "incrementalBrotliBytes": 40072
     },
     "chartjs-line-basic": {
       "minifiedBytes": 137909,
