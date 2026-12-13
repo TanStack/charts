@@ -354,7 +354,7 @@ Each entry records:
 | F-315 | Orthogonal dependency connectors need a hand-built curve       | API                   | monitoring |
 | F-316 | Keyboard focus cannot follow a dependency                      | API                   | monitoring |
 | F-317 | Time-ranged bars cannot inset only their lane edges            | API                   | monitoring |
-| F-318 | Dense point charts had no shipped spatial index                | API                   | monitoring |
+| F-318 | HTML tooltip visibility had no delay lifecycle                 | API                   | resolved   |
 
 ## Findings
 
@@ -7734,6 +7734,15 @@ Each entry records:
   its reviewed 2,583-byte increase includes the default viewport and controlled
   interaction contracts.
 
+- Follow-up, issue #203: feeding early pointer samples through
+  `setControlledFocus` changes ownership, so ordinary pointer leave cannot
+  clear that application-owned focus. The opt-in `pointerEvent` option reuses
+  the existing pointer handler and changes only its subscribed stream.
+  Six focused cases cover fallback, listener replacement, leave, cancel,
+  pointer opt-out and destruction, with the same checks on the packed artifact
+  in Chromium, Firefox and WebKit. The default remains `pointermove`; no
+  hardware latency improvement has been established.
+
 ### F-244 — Focus cursor width depended on private band inference
 
 - Status: resolved
@@ -8000,6 +8009,11 @@ Each entry records:
   convert an absent output to the documented `currentColor` fallback.
 - Verification: 45 focused scale regressions cover short, long, nonfinite,
   empty-range, unknown, and configured-color cases; root TypeScript passes.
+- Follow-up observed in #206: UTC Date domains still required the larger D3
+  time scale even when the compact contract was sufficient. The additive
+  `scales/time` entry preserves two-stop validation, Date ownership, copying,
+  and responsive range ownership. Calendar parity and chart integration tests
+  cover reversed domains, leap days, formatting, mapping, and invalid inputs.
 
 ### F-254 — View composition exposed a broader type than its runtime contract
 
@@ -8924,6 +8938,19 @@ Each entry records:
   React Native Metro gates, and framework package checks pass. Bundle boundary
   checks keep SVG-only entries free of Canvas and measure the opt-in mixed
   representative and React consumers at 35.68 KiB and 41.63 KiB gzip.
+- Follow-up observed in #204: custom SVG layers could only reuse the compositor
+  through `canvasChartRenderer.compose`, retaining unrelated Canvas painting.
+  Add `@tanstack/charts/layers` with `composeChartLayers`, cached by default
+  renderer identity. Focused tests cover SSR adoption, ordered and adjacent
+  layers, stable updates, separate hosts, and no Canvas context allocation.
+  Packed consumer and bundle checks verify the new opt-in boundary.
+
+- Documentation follow-up: wrapping a renderer surface with object spread
+  evaluates its live `element` getter before the first render. The SVG surface
+  creates its root during rendering, so that wrapper can throw or cache a stale
+  root. The custom-renderer contract now explains read timing and getter
+  forwarding. Verified against the SVG surface getter and host mount/render
+  order, with a private wrapper wiring check for deferred and changing roots.
 
 ### F-295 - Grouped tooltips did not identify the active series
 
@@ -9426,31 +9453,21 @@ Each entry records:
 'end', y: 'lane' })` with `Date` fields fails with TS2322. Case 198 uses
   `rect` with `inset: 0`.
 
-### F-318 - Dense point charts had no shipped spatial index
+### F-318 - HTML tooltip visibility had no delay lifecycle
 
-- Status: monitoring
+- Status: resolved
 - Severity: medium
 - Owner: API
-- Observed in: measuring nearest-point lookup for 1k to 100k dot anchors
-- Friction: the large-data guide told dense charts to supply a measured
-  `spatialIndex`, but core shipped none. The only grid lived privately in
-  `charts-core-d3`, and it did not keep the linear scan's earliest-point tie
-  when equidistant points fell in different cells. Each application had to
-  write and verify its own index or bring D3 quadtree, which built 4 to 18
-  times slower than a grid on the same 1k to 100k points.
-- Decision: publish `gridSpatialIndex` at the exact
-  `@tanstack/charts/spatial/grid-index` subpath. It returns the linear anchor scan's
-  result, including ties, radius rules, and non-finite anchors, and documents
-  that it is nearest-center lookup, not shape hit testing.
-- Verification: seeded property tests compare it with `nearestPoint` across
-  uniform, lattice, clustered, collinear, vertical-strip, thin-strip,
-  single-point, and non-finite layouts, with half-step queries that force
-  cross-cell ties. Maintainer-reported exact-anchor regressions cover finite
-  extents that overflow, singleton axes with opposite extreme queries, and
-  tiny extents whose scale overflows. Unpartitionable axes collapse to one
-  cell, and infinite squared-distance ties retain scene order. A cell-visit counter bounds strip queries; the first
-  version averaged 878 to 6,973 cells per query there because its ring sweep
-  and distance bound ignored the grid's shape. `pnpm performance:pointer`
-  checks identical results before timing four layouts at three sizes.
-  `pnpm bundle:check` budgets the subpath at 1.2 KiB gzip and forbids it from
-  the default DOM host.
+- Observed in: issue #210, first-show delay reproduction on main6b99c693
+- Friction: authors could configure tooltip animation but not postpone its
+  visibility, cancel a pending appearance, or keep it visible briefly on leave.
+- Decision: add opt-in HTML `showDelay` and `hideDelay` in milliseconds,
+  keeping zero defaults and inherited tooltip motion. Native tooltip timing,
+  CSS presence attributes and per-phase motion remain separate.
+- Verification: 109 relevant mounted lifecycle and renderer tests, strict
+  workspace types, documentation contracts, and the packed
+  Native/Expo/seven-adapter/unified artifact gate pass. Fresh packed browser
+  checks in Chromium, Firefox and WebKit cover show cancellation, hide reentry
+  and destruction. All 146 bundle policies pass with the approved Stats gzip
+  ceilings of 59.140 and 60.236 decimal kB. Numeric comparison records and the
+  other budgets are unchanged.
