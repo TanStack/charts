@@ -51,8 +51,8 @@ server-rendered application charts.
 
 > [!IMPORTANT]
 > This README follows unreleased `main`. The latest
-> published release is TanStack Charts `1.1.0`; use its
-> [release-source documentation](https://github.com/TanStack/charts/tree/v1.1.0/docs).
+> published release is TanStack Charts `1.5.0`; use its
+> [release-source documentation](https://github.com/TanStack/charts/tree/v1.5.0/docs).
 > Releases before 1.0 follow the [Alpha policy](./docs/stability.md) and may
 > break APIs between minor releases. The [stable compatibility contract](./docs/compatibility.md)
 > applies starting with 1.0. Check the policy for your installed version before upgrading.
@@ -231,15 +231,6 @@ tracked in [`API-FRICTION.md`](./API-FRICTION.md).
 
 <table align="center">
   <tr>
-    <td>
-      <a href="https://www.coderabbit.ai/?via=tanstack&dub_id=aCcEEdAOqqutX6OS">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TanStack/tanstack.com/main/src/images/coderabbit-dark.svg" />
-          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TanStack/tanstack.com/main/src/images/coderabbit-light.svg" />
-          <img src="https://raw.githubusercontent.com/TanStack/tanstack.com/main/src/images/coderabbit-light.svg" height="40" alt="CodeRabbit" />
-        </picture>
-      </a>
-    </td>
     <td>
       <a href="https://www.cloudflare.com?utm_source=tanstack">
         <picture>
