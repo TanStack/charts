@@ -61,19 +61,22 @@ export const focusGrid: UniversalGridFocusStrategy = {
     }
     const { row, column, index } = position
     const cells = grid.rows[row]?.cells ?? []
+    // Data updates can replace the focused point in place, so an edge keeps
+    // focus on the cell's live point.
+    const current = cells[index]
     switch (key) {
       case 'ArrowRight':
-        return cells[index + 1] ?? point
+        return cells[index + 1] ?? current
       case 'ArrowLeft':
-        return cells[index - 1] ?? point
+        return cells[index - 1] ?? current
       case 'ArrowDown':
-        return verticalNeighbor(grid, row, column, 1) ?? point
+        return verticalNeighbor(grid, row, column, 1) ?? current
       case 'ArrowUp':
-        return verticalNeighbor(grid, row, column, -1) ?? point
+        return verticalNeighbor(grid, row, column, -1) ?? current
       case 'Home':
-        return modifier ? first : (cells[0] ?? point)
+        return modifier ? first : cells[0]
       case 'End':
-        return modifier ? last : (cells[cells.length - 1] ?? point)
+        return modifier ? last : cells[cells.length - 1]
       default:
         return undefined
     }

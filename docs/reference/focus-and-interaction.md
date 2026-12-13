@@ -263,9 +263,8 @@ export const capacity = [
 ]
 ```
 
-The DOM host and framework adapters use the directional moves. The D3
-companion host and React Native `Chart` use `navigation` only, which
-`focusGrid` returns row by row.
+The DOM host and framework adapters use the directional moves. React Native
+`Chart` uses `navigation` only, which `focusGrid` returns row by row.
 
 `focusGroupAngle` is available from `@tanstack/charts/polar`. It resolves the
 nearest radial ray, groups points with the same semantic angle value, and

@@ -53,6 +53,25 @@ describe('grid focus strategy', () => {
     expect(step('a1', 'Enter')).toBeUndefined()
   })
 
+  it('keeps an edge key on the live cell after its point is replaced', () => {
+    // New data puts new points at the same coordinates as the focused one.
+    const stale = point('old', 0, 0)
+    const edges = [
+      ['ArrowLeft', 0, 0],
+      ['ArrowUp', 0, 0],
+      ['ArrowRight', 20, 20],
+      ['ArrowDown', 20, 20],
+    ] as const
+    for (const [key, x, y] of edges) {
+      const next = focusGrid.step(points, {
+        point: { ...stale, x, y },
+        key,
+        modifier: false,
+      })
+      expect(next?.key, key).toBe(x === 0 ? 'a1' : 'c3')
+    }
+  })
+
   it('restarts from the grid edge when the focused cell is gone', () => {
     // b2 shares row b and column 2 with existing cells, but has no cell.
     const stale = point('b2', 10, 10)
