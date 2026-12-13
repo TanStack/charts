@@ -8191,11 +8191,12 @@ Each entry records:
   rasterizes exported SVG and compares rotated hatch and dot fills with
   Canvas output: the mean channel delta is about 1 of 255 with no divergent
   pixels, and reversing the Canvas rotation fails the gate.
-- Proposed bundle increases: matched production builds against main
-  `5a34b7e1` measure 516 gzip bytes for the Canvas host, 646 for representative
-  marks with Canvas, and 619 for React line with Canvas. Static SVG adds 120
-  bytes, DOM 124, compact React 136, and scene-only consumers 7 to 8. These
-  are proposed increases pending maintainer approval. Decimal kB divides
+- Proposed bundle increases: matched production builds of main
+  `927e0542` and pattern source `20d1883e` measure 540 gzip bytes for the Canvas
+  host, 657 for representative marks with Canvas, and 645 for React line with
+  Canvas. Static SVG adds 120 bytes, DOM 127, compact React 141, and scene-only
+  consumers 7 to 8. These are
+  proposed increases pending maintainer approval. Decimal kB divides
   bytes by 1000; the source ceilings use KiB (1024 bytes). The factories add
   about 0.27 KiB under an isolated 0.3 KiB proposed budget.
 - Default-path performance: matched Chromium 151.0.7922.34 production builds
