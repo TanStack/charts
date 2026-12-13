@@ -442,7 +442,7 @@ interface MountedLayer {
   surface: ChartSurface<any, any, any>
 }
 
-function createLayeredChartRenderer(
+export function createLayeredChartRenderer(
   defaultRenderer: ChartRenderer<any, any, any>,
 ): ChartRenderer<any, any, any> {
   const renderer: ChartRenderer<any, any, any> = {
@@ -640,41 +640,36 @@ function splitRenderLayers(
   nodes: readonly SceneNode[],
   defaultRenderer: ChartRenderer<any, any, any>,
 ): { layers: ChartRenderLayer[]; hasCustomRenderer: boolean } {
-  const layers: ChartRenderLayer[] = []
+  type BuildingLayer = Omit<ChartRenderLayer, 'nodes'> & { nodes: SceneNode[] }
+  const layers: BuildingLayer[] = []
   let hasCustomRenderer = false
-  const append = (layer: ChartRenderLayer) => {
+  const append = (renderer: ChartRenderer<any, any, any>, node: SceneNode) => {
     const previous = layers.at(-1)
-    if (previous?.renderer === layer.renderer) {
-      previous.nodes = [...previous.nodes, ...layer.nodes]
+    if (previous?.renderer === renderer) {
+      previous.nodes.push(node)
     } else {
-      layers.push(layer)
+      layers.push({ renderer, nodes: [node] })
     }
   }
   for (const node of nodes) {
     if (node.renderer) {
       const renderer = requiredLayerRenderer(node.renderer)
       hasCustomRenderer ||= renderer !== defaultRenderer
-      append({
-        renderer,
-        nodes: [{ ...node, renderer: undefined }],
-      })
+      append(renderer, { ...node, renderer: undefined })
       continue
     }
     if (node.kind !== 'group') {
-      append({ renderer: defaultRenderer, nodes: [node] })
+      append(defaultRenderer, node)
       continue
     }
     const children = splitRenderLayers(node.children, defaultRenderer)
     if (!children.hasCustomRenderer) {
-      append({ renderer: defaultRenderer, nodes: [node] })
+      append(defaultRenderer, node)
       continue
     }
     hasCustomRenderer = true
     for (const layer of children.layers) {
-      append({
-        renderer: layer.renderer,
-        nodes: [{ ...node, children: layer.nodes }],
-      })
+      append(layer.renderer, { ...node, children: layer.nodes })
     }
   }
   return { layers, hasCustomRenderer }
@@ -818,7 +813,8 @@ function createLayerContainer(root: HTMLDivElement, index: number) {
   return container
 }
 
-export const canvasChartRenderer = createUniversalCanvasChartRenderer()
+export const canvasChartRenderer =
+  /* @__PURE__ */ createUniversalCanvasChartRenderer()
 
 export function mountCanvasChart<
   TDatum,
@@ -1714,11 +1710,37 @@ function resolvePaint(
       `Canvas gradient "${gradient.id}" requires geometry with measurable bounds.`,
     )
   }
+  const x = clampUnit(gradient.x1 ?? 0)
+  const y = clampUnit(gradient.y1 ?? 1)
+  const dx = clampUnit(gradient.x2 ?? 0) - x
+  const dy = clampUnit(gradient.y2 ?? 0) - y
+  const x0 = bounds.x + x * bounds.width
+  const y0 = bounds.y + y * bounds.height
+  let deltaX = dx * bounds.width
+  let deltaY = dy * bounds.height
+  if (
+    bounds.width &&
+    bounds.height &&
+    dx &&
+    dy &&
+    bounds.width !== bounds.height
+  ) {
+    // Transform the gradient normal, not just its endpoints. Nonuniform bounds
+    // scaling changes the direction perpendicular to equal-color lines.
+    const scale = Math.min(bounds.width, bounds.height)
+    const nx = dx * (scale / bounds.width)
+    const ny = dy * (scale / bounds.height)
+    const normal = Math.hypot(nx, ny)
+    const distance = Math.hypot(dx, dy)
+    const length = (distance / normal) * distance
+    deltaX = (nx / normal) * length * scale
+    deltaY = (ny / normal) * length * scale
+  }
   const canvasGradient = painter.context.createLinearGradient(
-    bounds.x + clampUnit(gradient.x1 ?? 0) * bounds.width,
-    bounds.y + clampUnit(gradient.y1 ?? 1) * bounds.height,
-    bounds.x + clampUnit(gradient.x2 ?? 0) * bounds.width,
-    bounds.y + clampUnit(gradient.y2 ?? 0) * bounds.height,
+    x0,
+    y0,
+    x0 + deltaX,
+    y0 + deltaY,
   )
   for (const stop of resolveGradientStops(painter, gradient.stops)) {
     canvasGradient.addColorStop(stop.offset, stop.color)

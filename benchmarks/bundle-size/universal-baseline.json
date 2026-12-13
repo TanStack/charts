@@ -3,44 +3,44 @@
   "policy": "Exact minified and gzip output for entries that optional features must not affect. Review every change before updating.",
   "bundles": {
     "D3-scale line scene": {
-      "bytes": 53427,
-      "gzip": 19973
+      "bytes": 53407,
+      "gzip": 19966
     },
     "D3-scale line + static SVG": {
-      "bytes": 59969,
-      "gzip": 22398
+      "bytes": 59562,
+      "gzip": 22278
     },
     "Representative marks": {
-      "bytes": 83756,
-      "gzip": 30550
+      "bytes": 83349,
+      "gzip": 30414
     },
     "TanStack DOM host": {
-      "bytes": 83368,
-      "gzip": 29240
+      "bytes": 83289,
+      "gzip": 29241
     },
     "React adapter": {
-      "bytes": 85693,
-      "gzip": 30206
+      "bytes": 85614,
+      "gzip": 30180
     },
     "React line consumer": {
-      "bytes": 109352,
-      "gzip": 39544
+      "bytes": 109273,
+      "gzip": 39541
     },
     "Compact-scale line scene": {
-      "bytes": 35879,
-      "gzip": 12805
+      "bytes": 35859,
+      "gzip": 12797
     },
     "React compact-scale line consumer": {
-      "bytes": 91850,
-      "gzip": 32441
+      "bytes": 91771,
+      "gzip": 32435
     },
     "Custom-scale line scene": {
-      "bytes": 34063,
-      "gzip": 12072
+      "bytes": 34043,
+      "gzip": 12064
     },
     "D3 linear-scale line scene": {
-      "bytes": 53359,
-      "gzip": 19936
+      "bytes": 53339,
+      "gzip": 19928
     }
   }
 }

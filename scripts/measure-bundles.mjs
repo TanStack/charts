@@ -556,7 +556,7 @@ const entries = [
     'Hierarchy treemap mark',
     'benchmarks/entries/charts-hierarchy-treemap.ts',
     'D3 hierarchy treemap kernel',
-    3.86,
+    4022 / 1024,
     {
       inputBoundary: {
         require: ['hierarchyFlat', 'hierarchyTreemap', 'd3Hierarchy'],
@@ -1192,7 +1192,7 @@ const entries = [
   budgeted(
     'D3-scale ticks + static SVG',
     'benchmarks/entries/charts-tick-svg.ts',
-    22.6175546875,
+    22.4931640625,
   ),
   budgeted(
     'D3-scale vectors + static SVG',
@@ -1231,7 +1231,7 @@ const entries = [
   budgeted(
     'Radial labels + static SVG',
     'benchmarks/entries/charts-radial-label-svg.ts',
-    23.8701796875,
+    23.7431640625,
     { inputBoundary: { forbid: ['polarPie'] } },
   ),
   budgeted(
@@ -1275,7 +1275,7 @@ const entries = [
   budgeted(
     'Representative marks + mark Canvas renderer',
     'benchmarks/entries/charts-representative-mark-canvas.ts',
-    39.98125,
+    40_399 / 1024,
     {
       rendererBoundary: 'mixed',
       inputBoundary: {
@@ -1389,7 +1389,7 @@ const entries = [
     'Interactive legend + DOM host',
     'benchmarks/entries/charts-interactive-legend.ts',
     'TanStack DOM host',
-    2.8658828125,
+    2.86328125,
     {
       rendererBoundary: 'svg',
       inputBoundary: {
@@ -1578,7 +1578,7 @@ const entries = [
     'Horizontal zoom + DOM host',
     'benchmarks/entries/charts-zoom-x.ts',
     'TanStack DOM host',
-    20.55,
+    20.55078125,
     {
       rendererBoundary: 'svg',
       inputBoundary: {
@@ -1653,7 +1653,7 @@ const entries = [
   budgeted(
     'React line consumer + mark Canvas renderer',
     'benchmarks/entries/charts-react-line-mark-canvas.ts',
-    46.1524765625,
+    46_846 / 1024,
     {
       external: ['react', 'react/jsx-runtime', 'react-dom'],
       rendererBoundary: 'mixed',
@@ -1752,7 +1752,7 @@ const entries = [
   lockedBudgeted(
     'React compact-scale line consumer',
     'benchmarks/entries/charts-react-compact-line.ts',
-    31.680796875,
+    31.6767578125,
     {
       external: ['react', 'react/jsx-runtime', 'react-dom'],
       rendererBoundary: 'svg',
@@ -1814,7 +1814,7 @@ const entries = [
   budgeted(
     'Motion SVG renderer',
     'benchmarks/entries/charts-motion-svg-renderer.ts',
-    22.8037109375,
+    23_301 / 1024,
     {
       rendererBoundary: 'svg',
       inputBoundary: {
@@ -1920,7 +1920,7 @@ const entries = [
   budgeted(
     'Stats parity surface',
     'benchmarks/entries/charts-stats-parity.ts',
-    57.4916484375,
+    59_140 / 1024,
   ),
   locked(
     'Custom-scale line scene',
@@ -1971,12 +1971,12 @@ const entries = [
   budgeted(
     'Direct D3 quadtree + TanStack DOM host',
     'benchmarks/entries/charts-d3-quadtree-dom.ts',
-    39.9817734375,
+    39.9814453125,
   ),
   budgeted(
     'Direct D3 Delaunay + TanStack DOM host',
     'benchmarks/entries/charts-d3-delaunay-dom.ts',
-    45.248265625,
+    45.244140625,
   ),
   measured('D3 array numeric kernel', 'benchmarks/entries/d3-array-kernel.ts'),
   measured(
@@ -2180,7 +2180,7 @@ const entries = [
   budgeted(
     'React Stats parity surface',
     'benchmarks/entries/charts-react-stats-parity.tsx',
-    58.58965625,
+    60_236 / 1024,
     { external: ['react', 'react/jsx-runtime', 'react-dom'] },
   ),
   measured('Plot minimal line', 'benchmarks/entries/minimal-line.ts'),
