@@ -355,6 +355,7 @@ Each entry records:
 | F-316 | Keyboard focus cannot follow a dependency                      | API                   | monitoring |
 | F-317 | Time-ranged bars cannot inset only their lane edges            | API                   | monitoring |
 | F-318 | HTML tooltip visibility had no delay lifecycle                 | API                   | resolved   |
+| F-319 | Heatmap keyboard focus moved through one flat list             | API                   | open       |
 
 ## Findings
 
@@ -9471,3 +9472,13 @@ Each entry records:
   and destruction. All 146 bundle policies pass with the approved Stats gzip
   ceilings of 59.140 and 60.236 decimal kB. Numeric comparison records and the
   other budgets are unchanged.
+
+### F-319 - Heatmap keyboard focus moved through one flat list
+
+- Status: open
+- Severity: medium
+- Owner: API
+- Friction: in a capacity heatmap, ArrowDown moved along the row.
+- Decision (draft): optional `step` and opt-in `focusGrid`. Key names and
+  modifiers stay open.
+- Verification: unit tests cover moves, edges, and replaced cells.
