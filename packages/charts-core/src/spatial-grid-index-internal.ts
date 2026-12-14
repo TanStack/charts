@@ -103,8 +103,21 @@ export function createGridIndex<
       const visitCell = (column: number, row: number) => {
         if (probe) probe.cells += 1
         const cell = row * columns + column
-        for (let slot = starts[cell]!; slot < starts[cell + 1]!; slot += 1) {
-          visit(members[slot]!)
+        const end = starts[cell + 1]!
+        // Same comparison as `visit`, inlined: crowded cells spend nearly all
+        // of their query time here.
+        for (let slot = starts[cell]!; slot < end; slot += 1) {
+          const index = members[slot]!
+          const dx = xs[index]! - x
+          const dy = ys[index]! - y
+          const distance = dx * dx + dy * dy
+          if (
+            distance < bestDistance ||
+            (distance === bestDistance && (best < 0 || index < best))
+          ) {
+            best = index
+            bestDistance = distance
+          }
         }
       }
       // Squared distance from the query to an axis-aligned rectangle.
