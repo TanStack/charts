@@ -163,16 +163,16 @@ pointers sweep the plot.
 Points on one vertical or horizontal line stay under 1 µs per query at
 100,000 points with the 48-pixel radius. The worst case is a dense cluster with the pointer inside it:
 the grid cannot split points that share a cell, so it scans the cluster. With
-98% of points within 2 pixels, it measured about 2× slower than the linear
-scan at 1,000 points, about 1.2× slower at 10,000, and about 2× faster at
+98% of points within 2 pixels, it measured about 1.7× slower than the linear
+scan at 1,000 points, about even at 10,000, and about 2.5× faster at
 100,000. D3 quadtree handles that case better. The benchmark prints every
 layout, radius, and size.
 
 A [maintainer Chromium check](https://github.com/TanStack/charts/pull/165#issuecomment-6158225504)
-also found the grid slower than the scan for 10,000 tightly clustered points,
-while uniform points were much faster. These results depend on the point
-distribution and query pattern. Measure your workload before choosing this
-opt-in index.
+of an earlier version also found the grid slower than the scan for 10,000
+tightly clustered points, while uniform points were much faster. These results
+depend on the point distribution and query pattern. Measure your workload
+before choosing this opt-in index.
 
 The grid keeps about 24 bytes per point, against about 90 for the quadtree.
 At a few hundred points the linear scan is already fast; measure before
