@@ -1,5 +1,83 @@
 # Changelog
 
+## 1.5.1
+
+### @tanstack/charts
+
+#### Patch Changes
+
+- [#276](https://github.com/TanStack/charts/pull/276) [`927e054`](https://github.com/TanStack/charts/commit/927e0542ef638b9ae2345d5f51f6351ce69a697b) - Build mixed Canvas and SVG layers in linear time without repeatedly copying previously collected nodes.
+
+### @tanstack/react-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`927e054`](https://github.com/TanStack/charts/commit/927e0542ef638b9ae2345d5f51f6351ce69a697b)]:
+  - @tanstack/charts@1.5.1
+
+### @tanstack/react-native-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`927e054`](https://github.com/TanStack/charts/commit/927e0542ef638b9ae2345d5f51f6351ce69a697b)]:
+  - @tanstack/charts@1.5.1
+
+### @tanstack/octane-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`927e054`](https://github.com/TanStack/charts/commit/927e0542ef638b9ae2345d5f51f6351ce69a697b)]:
+  - @tanstack/charts@1.5.1
+
+### @tanstack/preact-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`927e054`](https://github.com/TanStack/charts/commit/927e0542ef638b9ae2345d5f51f6351ce69a697b)]:
+  - @tanstack/charts@1.5.1
+
+### @tanstack/vue-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`927e054`](https://github.com/TanStack/charts/commit/927e0542ef638b9ae2345d5f51f6351ce69a697b)]:
+  - @tanstack/charts@1.5.1
+
+### @tanstack/solid-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`927e054`](https://github.com/TanStack/charts/commit/927e0542ef638b9ae2345d5f51f6351ce69a697b)]:
+  - @tanstack/charts@1.5.1
+
+### @tanstack/svelte-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`927e054`](https://github.com/TanStack/charts/commit/927e0542ef638b9ae2345d5f51f6351ce69a697b)]:
+  - @tanstack/charts@1.5.1
+
+### @tanstack/angular-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`927e054`](https://github.com/TanStack/charts/commit/927e0542ef638b9ae2345d5f51f6351ce69a697b)]:
+  - @tanstack/charts@1.5.1
+
+### @tanstack/lit-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`927e054`](https://github.com/TanStack/charts/commit/927e0542ef638b9ae2345d5f51f6351ce69a697b)]:
+  - @tanstack/charts@1.5.1
+
+### @tanstack/alpine-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`927e054`](https://github.com/TanStack/charts/commit/927e0542ef638b9ae2345d5f51f6351ce69a697b)]:
+  - @tanstack/charts@1.5.1
+
 ## 1.5.0
 
 ### @tanstack/charts
