@@ -721,9 +721,9 @@ generated instructions, `format` formats values in those instructions, and
 default `capture` keeps all pointer input on the zoom surface, so the plot
 shows no point focus underneath. `passthrough` lets idle hover resolve chart
 point focus and the tooltip. An active pan or touch gesture clears point focus
-until the next idle hover. Presses, clicks, wheel, and keyboard input stay
-with zoom; after an accepted wheel zoom, the host re-resolves focus at the
-last pointer position.
+until the next idle hover. Presses, clicks, and keyboard input stay with zoom,
+and wheel input keeps its configured `wheelActivation` policy; after an
+accepted wheel zoom, the host re-resolves focus at the last pointer position.
 
 Charts does not mutate the controlled snapshot. Keep visible-row filtering or
 clipping, y-domain policy, status, reset and recovery controls, follow-latest

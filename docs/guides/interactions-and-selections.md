@@ -704,10 +704,11 @@ plot should also show point tooltips:
 - The brush selection and its handles keep capturing hover.
 - During a pan, brush drag, or touch gesture, point focus clears. It returns on
   the next idle hover.
-- Presses, clicks, wheel input, and keyboard input still belong to the
-  control. A click on the plot pans or brushes; it never also selects a point.
-  After an accepted wheel zoom, the host re-resolves focus at the last pointer
-  position.
+- Presses, clicks, and keyboard input still belong to the control, while wheel
+  input keeps `zoomX`'s configured `wheelActivation` policy (focus-gated by
+  default, so an unfocused plot lets unmodified wheel events scroll the page).
+  A click on the plot pans or brushes; it never also selects a point. After an
+  accepted wheel zoom, the host re-resolves focus at the last pointer position.
 
 ```tsx group=zoom-with-tooltips env=charts-react file=/src/App.tsx entry
 import { useMemo, useState } from 'react'
@@ -743,7 +744,10 @@ export default function App() {
           }),
         ],
         scales: {
-          x: { scale: scaleLinear().domain([visible.start, visible.end]) },
+          x: {
+            scale: scaleLinear().domain(extent),
+            viewport: { domain: [visible.start, visible.end] },
+          },
           y: { scale: scaleLinear, grid: true, axis: { label: 'Signups' } },
         },
         controls: [

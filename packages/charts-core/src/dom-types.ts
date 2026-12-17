@@ -44,6 +44,8 @@ export interface ChartHostControlExtensionContext<
   setStateFocus: (
     focus: ChartFocusState<TDatum, TXValue, TYValue> | null,
   ) => void
+  /** Clears unpinned transient focus and cached pointer position when a control takes over a gesture. */
+  clearTransientFocus: () => void
 }
 
 export interface ChartHostControlInstance {

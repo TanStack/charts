@@ -606,7 +606,7 @@ const callbackInventory = {
   serviceMethod: [
     [
       '@tanstack/charts:src/dom-types.ts:ChartHostControlExtensionContext',
-      'setStateFocus',
+      'setStateFocus clearTransientFocus',
     ],
     ['@tanstack/charts:src/dom-types.ts:ChartHostControlExtension', 'create'],
     [

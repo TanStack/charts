@@ -183,6 +183,7 @@ const zoomXControlExtension: ChartHostControlExtension = {
 function createZoomXControl({
   container,
   surface,
+  clearTransientFocus,
 }: Parameters<
   ChartHostControlExtension['create']
 >[0]): ChartHostControlInstance {
@@ -473,6 +474,9 @@ function createZoomXControl({
     gestureSource = isTouchEvent(event.sourceEvent) ? 'touch' : 'pointer'
     gestureAction = touchCount(event.sourceEvent) > 1 ? 'zoom' : 'pan'
     activeView = eventView(event.sourceEvent)
+    if (control.hover === 'passthrough' && gestureSource === 'touch') {
+      clearTransientFocus()
+    }
   }
 
   function handleD3Zoom(event: D3ZoomEvent<SVGRectElement, unknown>) {
@@ -487,6 +491,7 @@ function createZoomXControl({
       return
     }
     if (touchCount(event.sourceEvent) > 1) gestureAction = 'zoom'
+    if (control.hover === 'passthrough') clearTransientFocus()
     const frame = gestureControl ?? control
     const next = windowFromTransform(frame, event.transform)
     if (gestureValue && sameWindow(frame.axis, next, gestureValue)) return

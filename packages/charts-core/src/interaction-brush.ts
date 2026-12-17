@@ -255,6 +255,7 @@ const brushXControlExtension: ChartHostControlExtension = {
 function createBrushXControl({
   container,
   surface,
+  clearTransientFocus,
 }: Parameters<
   ChartHostControlExtension['create']
 >[0]): ChartHostControlInstance {
@@ -383,6 +384,7 @@ function createBrushXControl({
   function handleStart(event: D3BrushEvent<unknown>) {
     if (moving || !event.sourceEvent || !control) return
     active = true
+    if (control.hover === 'passthrough') clearTransientFocus()
     origin = cloneRange(control.range)
     gestureRange = cloneRange(control.range)
     target = eventTarget(event.sourceEvent, control)

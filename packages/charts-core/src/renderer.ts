@@ -738,10 +738,7 @@ export function mountChartRenderer<
 
   const handlePointerMove = (event: PointerEvent) => {
     if (controlContains(event.target, true)) {
-      if (!interactionIsPinned()) {
-        pointerPosition = null
-        updateFocus([])
-      }
+      clearTransientFocus()
       return
     }
     if (options.definition.pointer === false || interactionIsPinned()) return
@@ -772,11 +769,7 @@ export function mountChartRenderer<
         container.contains(relatedTarget)
       )
     ) {
-      pointerPosition = null
-      const binding = cursorBinding()
-      if (binding) cursorSession?.clearOwnedTransient()
-      else updateFocus([])
-      focusOwner = null
+      clearTransientFocus()
     }
   }
   const clearKeyboardFocus = ({ relatedTarget }: FocusEvent) => {
@@ -1151,6 +1144,7 @@ export function mountChartRenderer<
             container,
             surface: surface!,
             setStateFocus,
+            clearTransientFocus,
           }),
         }
         controlInstances.set(identity, current)
@@ -1177,6 +1171,14 @@ export function mountChartRenderer<
       focusedPoint ? focusPointsForPoint(focusedPoint) : [],
       false,
     )
+  }
+
+  function clearTransientFocus() {
+    if (destroyed || interactionIsPinned()) return
+    pointerPosition = null
+    if (cursorBinding()) cursorSession?.clearOwnedTransient()
+    else updateFocus([])
+    focusOwner = null
   }
 
   function destroyHostControls() {

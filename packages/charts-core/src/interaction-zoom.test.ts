@@ -814,6 +814,9 @@ describe('zoomX', () => {
 
     target.dispatchEvent(mouse('pointerdown', point!.x, point!.y))
     expect(document.activeElement).toBe(target)
+    target.dispatchEvent(mouse('mousedown', point!.x, point!.y))
+    window.dispatchEvent(mouse('mouseup', point!.x, point!.y))
+    target.dispatchEvent(mouse('click', point!.x, point!.y))
     expect(focusChanges.at(-1)).toBe(point!.key)
 
     focusChanges.length = 0
@@ -837,6 +840,96 @@ describe('zoomX', () => {
 
     target.dispatchEvent(mouse('pointermove', nextPoint!.x, nextPoint!.y))
     expect(focusChanges).toEqual([nextPoint!.key])
+
+    host.destroy()
+    container.remove()
+  })
+
+  it('clears passthrough hover focus on pan drag and touch start without waiting for pointermove', () => {
+    const rows = [
+      { x: 2, y: 5 },
+      { x: 8, y: 5 },
+    ]
+    let accepted: ZoomXWindow<number> = { start: 0, end: 10 }
+    const focusChanges: Array<string | null> = []
+    const container = document.createElement('div')
+    document.body.append(container)
+    let host!: ChartHost<(typeof rows)[number], number, number>
+    const options = (): ChartHostOptions<
+      (typeof rows)[number],
+      number,
+      number
+    > => ({
+      definition: defineChart({
+        marks: [dot(rows, { x: 'x', y: 'y' })],
+        scales: {
+          x: { scale: scaleLinear().domain([accepted.start, accepted.end]) },
+          y: { scale: scaleLinear().domain([0, 10]) },
+        },
+        controls: [
+          zoomX({
+            id: 'window',
+            window: controlledSignal<ZoomXWindow<number>, ZoomXChange<number>>(
+              accepted,
+              (next) => {
+                accepted = copyWindow(next)
+                host.update(options())
+              },
+            ),
+            extent: [0, 10],
+            scaleExtent: [1, 4],
+            hover: 'passthrough',
+          }),
+        ],
+      }),
+      width: 480,
+      height: 240,
+      ariaLabel: 'Clear hover on zoom gesture',
+      onFocusChange: (point) => focusChanges.push(point?.key ?? null),
+    })
+    host = mountChart(container, options())
+    const target = zoomTarget(container)
+    mockBounds(container.querySelector('svg.ts-chart')!, 480, 240)
+    const [point] = host.getScene().points
+    const focused = () => focusChanges.at(-1) ?? null
+
+    // Full-extent pan attempt (window stays [0, 10], sameWindow early return path)
+    target.dispatchEvent(mouse('pointermove', point!.x, point!.y))
+    expect(focused()).toBe(point!.key)
+    target.dispatchEvent(mouse('pointerdown', point!.x, point!.y))
+    target.dispatchEvent(mouse('mousedown', point!.x, point!.y))
+    expect(focused()).toBe(point!.key)
+    window.dispatchEvent(mouse('mousemove', point!.x + 40, point!.y, 1))
+    expect(focused()).toBeNull()
+    window.dispatchEvent(mouse('mouseup', point!.x + 40, point!.y))
+
+    // Zoomed-in pan across host.update()
+    target.dispatchEvent(mouse('pointermove', point!.x, point!.y))
+    expect(focused()).toBe(point!.key)
+    target.dispatchEvent(wheel(point!.x, point!.y, { deltaY: -240 }))
+    expect(accepted.end - accepted.start).toBeLessThan(10)
+    const [zoomedPoint] = host.getScene().points
+    target.dispatchEvent(mouse('pointermove', zoomedPoint!.x, zoomedPoint!.y))
+    expect(focused()).toBe(zoomedPoint!.key)
+    target.dispatchEvent(mouse('pointerdown', zoomedPoint!.x, zoomedPoint!.y))
+    target.dispatchEvent(mouse('mousedown', zoomedPoint!.x, zoomedPoint!.y))
+    window.dispatchEvent(
+      mouse('mousemove', zoomedPoint!.x + 30, zoomedPoint!.y, 1),
+    )
+    expect(focused()).toBeNull()
+    window.dispatchEvent(mouse('mouseup', zoomedPoint!.x + 30, zoomedPoint!.y))
+
+    // Touch gesture clears immediately on touchstart
+    const [pannedPoint] = host.getScene().points
+    target.dispatchEvent(mouse('pointermove', pannedPoint!.x, pannedPoint!.y))
+    expect(focused()).toBe(pannedPoint!.key)
+    const startTouch = touch(1, pannedPoint!.x, pannedPoint!.y)
+    target.dispatchEvent(touchEvent('touchstart', [startTouch], [startTouch]))
+    expect(focused()).toBeNull()
+    target.dispatchEvent(touchEvent('touchend', [], [startTouch]))
+
+    target.dispatchEvent(mouse('pointermove', pannedPoint!.x, pannedPoint!.y))
+    expect(focused()).toBe(pannedPoint!.key)
 
     host.destroy()
     container.remove()

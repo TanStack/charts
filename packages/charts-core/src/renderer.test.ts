@@ -219,6 +219,63 @@ describe('renderer-neutral chart host', () => {
     },
   )
 
+  it('clears unpinned transient focus via clearTransientFocus without clearing pinned focus', () => {
+    const fake = createFakeRenderer()
+    let clearTransientFocus!: ChartHostControlExtensionContext<
+      Datum,
+      number,
+      number
+    >['clearTransientFocus']
+    const extension: ChartHostControlExtension<Datum, number, number> = {
+      id: 'clear-transient-focus-test',
+      create(context) {
+        clearTransientFocus = context.clearTransientFocus
+        return { update() {}, destroy() {} }
+      },
+    }
+    const onFocusChange = vi.fn()
+    const host = mountChartRenderer(document.createElement('div'), {
+      definition: defineChart(definition, {
+        tooltip: tooltipExtension,
+        controls: [
+          {
+            id: 'clear-transient-focus-control',
+            resolve: () => ({
+              nodes: [],
+              controls: [{ key: 'clear-transient-focus', extension }],
+            }),
+          },
+        ],
+      }),
+      renderer: fake.renderer,
+      width: 480,
+      height: 260,
+      ariaLabel: 'Clear transient focus test',
+      onFocusChange,
+    })
+    const point = host.getScene().points[0]!
+    host.interaction.setControlledFocus({
+      position: { x: point.x, y: point.y },
+      point,
+      points: [point],
+    })
+    expect(onFocusChange).toHaveBeenLastCalledWith(point)
+
+    onFocusChange.mockClear()
+    fake.paintFocus.mockClear()
+    clearTransientFocus()
+    expect(onFocusChange).toHaveBeenLastCalledWith(null)
+    expect(fake.paintFocus.mock.calls.at(-1)?.[1]).toBeNull()
+
+    host.interaction.setControlledFocus(point, { pinned: true })
+    onFocusChange.mockClear()
+    clearTransientFocus()
+    expect(onFocusChange).not.toHaveBeenCalled()
+
+    host.destroy()
+    expect(() => clearTransientFocus()).not.toThrow()
+  })
+
   it('rejects tooltip extensions owned by another host', () => {
     const nativeTooltip: ChartTooltipExtensionToken<'react-native'> = {
       id: 'native-tooltip',

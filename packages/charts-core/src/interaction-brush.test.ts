@@ -311,6 +311,7 @@ describe('brushX', () => {
 
       overlay.dispatchEvent(pointerMove(first!.x, first!.y))
       beginMouseBrush(container)
+      expect(focused()).toBeNull()
       root.dispatchEvent(pointerMove(first!.x, first!.y))
       expect(focused()).toBeNull()
       const mouseup = new MouseEvent('mouseup', {
@@ -328,6 +329,87 @@ describe('brushX', () => {
       container.remove()
     },
   )
+
+  it('clears passthrough hover focus when a mouse or touch brush starts without waiting for pointermove', () => {
+    let current = range(dates[1], dates[2])
+    const focusChanges: Array<string | null> = []
+    const container = document.createElement('div')
+    document.body.append(container)
+    let host!: ReturnType<
+      typeof mountChart<(typeof rows)[number], Date, number>
+    >
+    const options = () => ({
+      definition: definition(
+        current,
+        (next) => {
+          current = next
+          host.update(options())
+        },
+        dates,
+        false,
+        'passthrough',
+      ),
+      width: 480,
+      height: 240,
+      ariaLabel: 'Clear hover on brush start',
+      onFocusChange: (point: { key: string } | null) =>
+        focusChanges.push(point?.key ?? null),
+    })
+    host = mountChart(container, options())
+    mockBounds(container.querySelector('svg.ts-chart')!, 480, 240)
+    const overlay = container.querySelector(
+      '[data-chart-brush="window"] .overlay',
+    )!
+    const [first, , third] = host.getScene().points
+    const focused = () => focusChanges.at(-1) ?? null
+
+    overlay.dispatchEvent(pointerMove(first!.x, first!.y))
+    expect(focused()).toBe(first!.key)
+
+    const mousedown = new MouseEvent('mousedown', {
+      bubbles: true,
+      clientX: first!.x,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mousedown, 'view', { value: window })
+    overlay.dispatchEvent(mousedown)
+    expect(focused()).toBeNull()
+
+    const mousemove = new MouseEvent('mousemove', {
+      bubbles: true,
+      clientX: third!.x,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mousemove, 'view', { value: window })
+    window.dispatchEvent(mousemove)
+    expect(focused()).toBeNull()
+
+    const mouseup = new MouseEvent('mouseup', {
+      bubbles: true,
+      clientX: third!.x,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mouseup, 'view', { value: window })
+    window.dispatchEvent(mouseup)
+
+    overlay.dispatchEvent(pointerMove(first!.x, first!.y))
+    expect(focused()).toBe(first!.key)
+
+    const started = touchPoint(1, first!.x, first!.y, overlay)
+    dispatchTouch(overlay, 'touchstart', [started], [started])
+    expect(focused()).toBeNull()
+
+    const moved = touchPoint(1, third!.x, first!.y, overlay)
+    dispatchTouch(overlay, 'touchmove', [moved], [moved])
+    expect(focused()).toBeNull()
+    dispatchTouch(overlay, 'touchend', [], [moved])
+
+    overlay.dispatchEvent(pointerMove(first!.x, first!.y))
+    expect(focused()).toBe(first!.key)
+
+    host.destroy()
+    container.remove()
+  })
 
   it('tells format which handle it is labeling', () => {
     const container = document.createElement('div')
