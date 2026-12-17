@@ -3,10 +3,10 @@ import { zoom as createD3Zoom, zoomIdentity } from 'd3-zoom'
 import { createInteractionAxis } from './interaction-axis-internal'
 import type { InteractionAxis } from './interaction-axis-internal'
 import {
-  cloneInteractionRange,
+  cloneInteractionRange as cloneWindow,
   normalizeInteractionRange,
-  resolveControlHover,
-  sameInteractionRange,
+  resolveControlHoverPassthrough,
+  sameInteractionRange as sameWindow,
 } from './interaction-range-internal'
 import type { ChartControlHover } from './interaction-range-internal'
 import type { ControlledSignal } from './interaction-signal'
@@ -91,7 +91,7 @@ interface ZoomXControl<TValue extends ZoomXValue> extends ChartHostControl {
   readonly extent: ZoomXWindow<TValue>
   readonly scaleExtent: readonly [number, number]
   readonly wheelActivation: ZoomXWheelActivation
-  readonly hover: ChartControlHover
+  readonly hover: boolean
   readonly keyboard: boolean
   readonly ariaLabel: string
   readonly ariaDescription?: string
@@ -121,7 +121,7 @@ export function zoomX<TValue extends ZoomXValue>(
   }
   const scaleExtent = resolveScaleExtent(options.scaleExtent)
   const wheelActivation = resolveWheelActivation(options.wheelActivation)
-  const hover = resolveControlHover(options.hover, 'zoomX')
+  const hover = resolveControlHoverPassthrough(options.hover, 'zoomX')
 
   return {
     id,
@@ -313,10 +313,10 @@ function createZoomXControl({
       updatePresentation()
     },
     contains(target) {
-      return Boolean(target && root.contains(target as Node))
+      return gestureActive || Boolean(target && root.contains(target as Node))
     },
     passesHover() {
-      return control?.hover === 'passthrough' && !gestureActive
+      return Boolean(control?.hover && !gestureActive)
     },
     destroy() {
       destroying = true
@@ -474,7 +474,7 @@ function createZoomXControl({
     gestureSource = isTouchEvent(event.sourceEvent) ? 'touch' : 'pointer'
     gestureAction = touchCount(event.sourceEvent) > 1 ? 'zoom' : 'pan'
     activeView = eventView(event.sourceEvent)
-    if (control.hover === 'passthrough' && gestureSource === 'touch') {
+    if (control.hover && gestureSource === 'touch') {
       clearTransientFocus()
     }
   }
@@ -493,7 +493,7 @@ function createZoomXControl({
   function handleD3Zoom(event: D3ZoomEvent<SVGRectElement, unknown>) {
     if (!canHandleZoom()) return
     if (touchCount(event.sourceEvent) > 1) gestureAction = 'zoom'
-    if (control!.hover === 'passthrough') {
+    if (control!.hover) {
       clearTransientFocus()
       if (!canHandleZoom()) return
     }
@@ -526,26 +526,19 @@ function createZoomXControl({
       resetGesture()
       return
     }
-    if (gestureChanged && gestureOrigin && gestureValue) {
-      const origin = gestureOrigin
-      const value = gestureValue
-      const source = gestureSource
-      const action = gestureAction
-      configureBehavior(control)
-      syncTransform(control.window)
-      resetGesture()
-      emit(value, {
-        type: 'commit',
-        value,
-        origin,
-        source,
-        action,
-      })
-      return
-    }
+    const commit =
+      gestureChanged && gestureOrigin && gestureValue
+        ? {
+            origin: gestureOrigin,
+            value: gestureValue,
+            source: gestureSource,
+            action: gestureAction,
+          }
+        : null
     configureBehavior(control)
     syncTransform(control.window)
     resetGesture()
+    if (commit) emit(commit.value, { type: 'commit', ...commit })
   }
 
   function cancelGesture(source: ZoomXSource) {
@@ -606,35 +599,23 @@ function createZoomXControl({
 
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key === 'Escape') {
-      if (gestureActive) {
+      if (gestureActive || wheelTimer) {
         event.preventDefault()
         event.stopPropagation()
-        cancelGesture('keyboard')
-      } else if (wheelTimer) {
-        event.preventDefault()
-        event.stopPropagation()
-        cancelWheel('keyboard')
+        if (gestureActive) cancelGesture('keyboard')
+        else cancelWheel('keyboard')
       }
       return
     }
     if (!control?.keyboard) return
+    const center = control.bounds.x + control.bounds.width / 2
     let next: ZoomXWindow<ZoomXValue> | undefined
     let action: ZoomXAction | undefined
     if (event.key === '+' || event.key === '=') {
-      next = zoomWindow(
-        control,
-        control.window,
-        control.bounds.x + control.bounds.width / 2,
-        0.5,
-      )
+      next = zoomWindow(control, control.window, center, 0.5)
       action = 'zoom'
     } else if (event.key === '-') {
-      next = zoomWindow(
-        control,
-        control.window,
-        control.bounds.x + control.bounds.width / 2,
-        2,
-      )
+      next = zoomWindow(control, control.window, center, 2)
       action = 'zoom'
     } else if (event.key === 'ArrowLeft') {
       next = panWindow(control, control.window, -control.bounds.width * 0.125)
@@ -670,21 +651,16 @@ function createZoomXControl({
   }
 
   function configureBehavior(frame: ZoomXControl<ZoomXValue>) {
+    const extent: [[number, number], [number, number]] = [
+      [frame.bounds.x, frame.bounds.y],
+      [
+        frame.bounds.x + frame.bounds.width,
+        frame.bounds.y + frame.bounds.height,
+      ],
+    ]
     behavior
-      .extent([
-        [frame.bounds.x, frame.bounds.y],
-        [
-          frame.bounds.x + frame.bounds.width,
-          frame.bounds.y + frame.bounds.height,
-        ],
-      ])
-      .translateExtent([
-        [frame.bounds.x, frame.bounds.y],
-        [
-          frame.bounds.x + frame.bounds.width,
-          frame.bounds.y + frame.bounds.height,
-        ],
-      ])
+      .extent(extent)
+      .translateExtent(extent)
       .scaleExtent([frame.scaleExtent[0], frame.scaleExtent[1]])
     selection.call(behavior)
     selection.on('dblclick.zoom', null)
@@ -901,14 +877,6 @@ function sameInteractionValue<TValue extends ZoomXValue>(
   return axis.layoutKey(left) === axis.layoutKey(right)
 }
 
-function sameWindow<TValue extends ZoomXValue>(
-  axis: InteractionAxis<TValue>,
-  left: ZoomXWindow<TValue>,
-  right: ZoomXWindow<TValue>,
-) {
-  return sameInteractionRange(axis, left, right)
-}
-
 function sameMappedWindow<TValue extends ZoomXValue>(
   axis: InteractionAxis<TValue>,
   left: ZoomXWindow<TValue>,
@@ -918,12 +886,6 @@ function sameMappedWindow<TValue extends ZoomXValue>(
     Math.abs(axis.position(left.start) - axis.position(right.start)) < 1e-6 &&
     Math.abs(axis.position(left.end) - axis.position(right.end)) < 1e-6
   )
-}
-
-function cloneWindow<TValue extends ZoomXValue>(
-  window: ZoomXWindow<TValue>,
-): ZoomXWindow<TValue> {
-  return cloneInteractionRange(window) as ZoomXWindow<TValue>
 }
 
 function cloneChange<TValue extends ZoomXValue>(
@@ -937,12 +899,13 @@ function cloneChange<TValue extends ZoomXValue>(
 }
 
 function defaultDescription(control: ZoomXControl<ZoomXValue>) {
+  const wheelAction = 'a vertical wheel to zoom or a horizontal wheel to pan.'
   const wheelInstructions =
     control.wheelActivation === 'modifier'
-      ? 'Hold Control or Command while using a vertical wheel to zoom or a horizontal wheel to pan.'
+      ? `Hold Control or Command while using ${wheelAction}`
       : control.wheelActivation === 'always'
-        ? 'Use a vertical wheel to zoom or a horizontal wheel to pan.'
-        : 'Focus before using a vertical wheel to zoom or a horizontal wheel to pan.'
+        ? `Use ${wheelAction}`
+        : `Focus before using ${wheelAction}`
   const pointerInstructions = `${control.format(control.window.start)} to ${control.format(control.window.end)}. ${wheelInstructions} Drag to pan.`
   return control.keyboard
     ? `${pointerInstructions} Use plus, minus, arrow keys, or Home.`

@@ -737,7 +737,7 @@ export function mountChartRenderer<
   }
 
   const handlePointerMove = (event: PointerEvent) => {
-    if (controlContains(event.target, true)) {
+    if (controlContains(event.target, !event.buttons)) {
       if (!interactionIsPinned()) {
         pointerPosition = null
         updateFocus([])
@@ -814,18 +814,18 @@ export function mountChartRenderer<
   const handleClick = (event: MouseEvent) => {
     if (controlContains(event.target)) return
     if (options.definition.pointer === false) return
-    const activeTooltip = tooltipInstance
-    const NodeConstructor = container.ownerDocument.defaultView?.Node
-    const originatedInTooltip = NodeConstructor
-      ? event
-          .composedPath()
-          .some(
-            (target) =>
-              target instanceof NodeConstructor &&
-              activeTooltip?.contains(target),
-          )
-      : activeTooltip?.contains(event.target)
-    if (activeTooltip && originatedInTooltip) {
+    if (
+      tooltipInstance &&
+      (view
+        ? event
+            .composedPath()
+            .some(
+              (target) =>
+                target instanceof view.Node &&
+                tooltipInstance?.contains(target),
+            )
+        : tooltipInstance.contains(event.target))
+    ) {
       return
     }
     focusOwner = 'pointer'
@@ -870,12 +870,7 @@ export function mountChartRenderer<
   const handleKeyDown = (event: KeyboardEvent) => {
     if (controlContains(event.target)) return
     const binding = cursorBinding()
-    if (event.key === 'Escape' && cursorSession?.getState()) {
-      event.preventDefault()
-      dismissTooltip()
-      return
-    }
-    if (event.key === 'Escape' && pinnedKey) {
+    if (event.key === 'Escape' && (cursorSession?.getState() || pinnedKey)) {
       event.preventDefault()
       dismissTooltip()
       return

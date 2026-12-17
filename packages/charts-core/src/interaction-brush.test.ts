@@ -521,6 +521,77 @@ describe('brushX', () => {
     destroyContainer.remove()
   })
 
+  it('aborts passthrough brush when focus clear resizes the host', () => {
+    let width = 480
+    let current = range(dates[1], dates[2])
+    const events: BrushXChange<Date>[] = []
+    const container = document.createElement('div')
+    document.body.append(container)
+    let host!: ReturnType<
+      typeof mountChart<(typeof rows)[number], Date, number>
+    >
+    const options = () => ({
+      definition: definition(
+        current,
+        (next, reason) => {
+          current = next
+          events.push(reason)
+          host.update(options())
+        },
+        dates,
+        false,
+        'passthrough',
+      ),
+      width,
+      height: 240,
+      ariaLabel: 'Resize during focus clear brush',
+      onFocusChange: (point: { key: string } | null) => {
+        if (point === null && width === 480) {
+          width = 640
+          host.update(options())
+          mockBounds(container.querySelector('svg.ts-chart')!, 640, 240)
+        }
+      },
+    })
+    host = mountChart(container, options())
+    mockBounds(container.querySelector('svg.ts-chart')!, 480, 240)
+    const overlay = () =>
+      container.querySelector('[data-chart-brush="window"] .overlay')!
+    const [first] = host.getScene().points
+
+    overlay().dispatchEvent(pointerMove(first!.x, first!.y))
+    const mousedown = new MouseEvent('mousedown', {
+      bubbles: true,
+      clientX: first!.x,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mousedown, 'view', { value: window })
+    overlay().dispatchEvent(mousedown)
+
+    const dragX = first!.x + 120
+    const mousemove = new MouseEvent('mousemove', {
+      bubbles: true,
+      clientX: dragX,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mousemove, 'view', { value: window })
+    window.dispatchEvent(mousemove)
+    const mouseup = new MouseEvent('mouseup', {
+      bubbles: true,
+      clientX: dragX,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mouseup, 'view', { value: window })
+    window.dispatchEvent(mouseup)
+
+    expect(width).toBe(640)
+    expect(events).toEqual([])
+    expect(current).toEqual(range(dates[1], dates[2]))
+
+    host.destroy()
+    container.remove()
+  })
+
   it('tells format which handle it is labeling', () => {
     const container = document.createElement('div')
     document.body.append(container)

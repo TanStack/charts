@@ -935,6 +935,152 @@ describe('zoomX', () => {
     container.remove()
   })
 
+  it('does not show passthrough point focus while secondary mouse button is pressed', () => {
+    const focusChanges: Array<string | null> = []
+    const container = document.createElement('div')
+    document.body.append(container)
+    const host = mountChart(container, {
+      definition: defineChart({
+        marks: [dot(numericRows, { x: 'x', y: 'y' })],
+        scales: {
+          x: { scale: scaleLinear().domain([0, 10]) },
+          y: { scale: scaleLinear().domain([0, 10]) },
+        },
+        controls: [
+          zoomX({
+            id: 'window',
+            window: controlledSignal<ZoomXWindow<number>, ZoomXChange<number>>(
+              { start: 0, end: 10 },
+              () => {},
+            ),
+            extent: [0, 10],
+            hover: 'passthrough',
+          }),
+        ],
+      }),
+      width: 480,
+      height: 240,
+      ariaLabel: 'Secondary button hover zoom',
+      onFocusChange: (point) => focusChanges.push(point?.key ?? null),
+    })
+    const target = zoomTarget(container)
+    mockBounds(container.querySelector('svg.ts-chart')!, 480, 240)
+    mockBounds(target, 480, 240)
+    const [point] = host.getScene().points
+    const secondary = (type: string, x: number, y: number, buttons: number) => {
+      const event = new MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        clientX: x,
+        clientY: y,
+        button: 2,
+        buttons,
+      })
+      Object.defineProperty(event, 'view', { value: window })
+      return event
+    }
+
+    target.dispatchEvent(secondary('pointerdown', 100, 100, 2))
+    target.dispatchEvent(secondary('mousedown', 100, 100, 2))
+    target.dispatchEvent(secondary('pointermove', point!.x, point!.y, 2))
+    expect(focusChanges).toEqual([])
+
+    target.dispatchEvent(mouse('pointerup', point!.x, point!.y, 0))
+    target.dispatchEvent(mouse('pointermove', point!.x, point!.y, 0))
+    expect(focusChanges.at(-1)).toBe(point!.key)
+
+    host.destroy()
+    container.remove()
+  })
+
+  it('keeps nearest-x focus clear when a pan moves into the top margin while pressed', () => {
+    let current: ZoomXWindow<number> = { start: 1, end: 9 }
+    const focusChanges: Array<string | null> = []
+    const container = document.createElement('div')
+    document.body.append(container)
+    let host!: ChartHost<{ x: number; y: number }, number, number>
+    const rows = [
+      { x: 2, y: 2 },
+      { x: 6, y: 8 },
+    ]
+    const options = () => ({
+      definition: defineChart({
+        marks: [dot(rows, { x: 'x', y: 'y' })],
+        scales: {
+          x: { scale: scaleLinear().domain([current.start, current.end]) },
+          y: { scale: scaleLinear().domain([0, 10]) },
+        },
+        focus: 'nearest-x' as const,
+        margin: { top: 20, right: 20, bottom: 30, left: 40 },
+        controls: [
+          zoomX({
+            id: 'window',
+            window: controlledSignal<ZoomXWindow<number>, ZoomXChange<number>>(
+              current,
+              (next) => {
+                current = copyWindow(next)
+                host.update(options())
+              },
+            ),
+            extent: [0, 10],
+            scaleExtent: [1, 4],
+            hover: 'passthrough',
+          }),
+        ],
+      }),
+      width: 480,
+      height: 240,
+      ariaLabel: 'Nearest-x margin pan zoom',
+      onFocusChange: (point: { key: string } | null) =>
+        focusChanges.push(point?.key ?? null),
+    })
+    host = mountChart(container, options())
+    const surface = container.querySelector<SVGSVGElement>('svg.ts-chart')!
+    const target = zoomTarget(container)
+    mockBounds(surface, 480, 240)
+    mockBounds(target, 480, 240)
+    const [first] = host.getScene().points
+    const focused = () => focusChanges.at(-1) ?? null
+
+    target.dispatchEvent(mouse('pointermove', first!.x, first!.y))
+    expect(focused()).toBe(first!.key)
+
+    const dragEvent = (type: string, x: number, y: number, buttons = 1) => {
+      const event = new MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        clientX: x,
+        clientY: y,
+        button: 0,
+        buttons,
+      })
+      Object.defineProperty(event, 'view', { value: window })
+      return event
+    }
+    target.dispatchEvent(dragEvent('pointerdown', first!.x, first!.y))
+    target.dispatchEvent(dragEvent('mousedown', first!.x, first!.y))
+    window.dispatchEvent(dragEvent('mousemove', first!.x - 12, first!.y))
+    expect(focused()).toBeNull()
+
+    const clearedLength = focusChanges.length
+    const shiftedSecond = host.getScene().points[1]!
+    surface.dispatchEvent(dragEvent('pointermove', shiftedSecond.x, 4))
+    window.dispatchEvent(dragEvent('mousemove', shiftedSecond.x, 4))
+    expect(focusChanges.slice(clearedLength)).toEqual([])
+    expect(focused()).toBeNull()
+
+    window.dispatchEvent(dragEvent('mouseup', shiftedSecond.x, 4, 0))
+    surface.dispatchEvent(dragEvent('pointerup', shiftedSecond.x, 4, 0))
+    const pannedSecond = host.getScene().points[1]!
+    target.dispatchEvent(
+      dragEvent('pointermove', pannedSecond.x, pannedSecond.y, 0),
+    )
+    expect(focused()).toBe(pannedSecond.key)
+
+    host.destroy()
+    container.remove()
+  })
+
   it('guards passthrough pan against synchronous resize or window replacement during focus clear', () => {
     const rows = [
       { x: 2, y: 5 },

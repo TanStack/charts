@@ -49,11 +49,11 @@ export function cloneInteractionValue<TValue extends ChartValue>(
  */
 export type ChartControlHover = 'capture' | 'passthrough'
 
-export function resolveControlHover(
+export function resolveControlHoverPassthrough(
   hover: ChartControlHover | undefined,
   owner: string,
-): ChartControlHover {
-  if (hover === undefined || hover === 'capture') return 'capture'
-  if (hover === 'passthrough') return hover
+): boolean {
+  if (hover === undefined || hover === 'capture') return false
+  if (hover === 'passthrough') return true
   throw new TypeError(`${owner} hover must be "capture" or "passthrough"`)
 }
