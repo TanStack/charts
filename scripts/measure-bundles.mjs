@@ -1553,7 +1553,7 @@ const entries = [
     'Horizontal zoom + DOM host',
     'benchmarks/entries/charts-zoom-x.ts',
     'TanStack DOM host',
-    21_147 / 1024,
+    21_159 / 1024,
     {
       rendererBoundary: 'svg',
       inputBoundary: {
