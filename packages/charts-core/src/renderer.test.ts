@@ -276,6 +276,58 @@ describe('renderer-neutral chart host', () => {
     expect(() => clearTransientFocus()).not.toThrow()
   })
 
+  it('keeps a shared free cursor published over an existing capturing control', () => {
+    const controller = createChartCursor<number, number>()
+    const fake = createFakeRenderer()
+    const container = document.createElement('div')
+    const overlay = document.createElement('div')
+    const cursor = { use: cursorHost, mode: 'free' as const, controller }
+    const extension: ChartHostControlExtension = {
+      id: 'capture-test',
+      create() {
+        container.append(overlay)
+        return {
+          update() {},
+          destroy() {
+            overlay.remove()
+          },
+          contains(target) {
+            return target === overlay
+          },
+        }
+      },
+    }
+    const host = mountChartRenderer(container, {
+      definition: defineChart(definition, {
+        cursor,
+        controls: [
+          {
+            id: 'capture-test',
+            resolve: () => ({
+              nodes: [],
+              controls: [{ key: 'overlay', extension }],
+            }),
+          },
+        ],
+      }),
+      renderer: fake.renderer,
+      width: 480,
+      height: 260,
+      ariaLabel: 'Cursor and capturing overlay',
+    })
+    const event = () =>
+      new MouseEvent('pointermove', { bubbles: true, clientX: 20, clientY: 30 })
+    try {
+      fake.element.dispatchEvent(event())
+      const published = controller.getState()
+      expect(published?.source).toBe('pointer')
+      overlay.dispatchEvent(event())
+      expect(controller.getState()).toBe(published)
+    } finally {
+      host.destroy()
+    }
+  })
+
   it('rejects tooltip extensions owned by another host', () => {
     const nativeTooltip: ChartTooltipExtensionToken<'react-native'> = {
       id: 'native-tooltip',

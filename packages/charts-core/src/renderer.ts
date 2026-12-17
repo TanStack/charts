@@ -738,7 +738,10 @@ export function mountChartRenderer<
 
   const handlePointerMove = (event: PointerEvent) => {
     if (controlContains(event.target, true)) {
-      clearTransientFocus()
+      if (!interactionIsPinned()) {
+        pointerPosition = null
+        updateFocus([])
+      }
       return
     }
     if (options.definition.pointer === false || interactionIsPinned()) return
@@ -762,7 +765,6 @@ export function mountChartRenderer<
     if (
       options.definition.pointer !== false &&
       focusOwner === 'pointer' &&
-      !interactionIsPinned() &&
       !(
         view &&
         relatedTarget instanceof view.Node &&
@@ -782,11 +784,7 @@ export function mountChartRenderer<
         container.contains(relatedTarget)
       )
     ) {
-      pointerPosition = null
-      const binding = cursorBinding()
-      if (binding) cursorSession?.clearOwnedTransient()
-      else updateFocus([])
-      focusOwner = null
+      clearTransientFocus()
     }
   }
 
