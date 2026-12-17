@@ -479,20 +479,25 @@ function createZoomXControl({
     }
   }
 
-  function handleD3Zoom(event: D3ZoomEvent<SVGRectElement, unknown>) {
-    if (
+  function canHandleZoom() {
+    return !(
       syncing ||
       destroying ||
       gestureCancelled ||
       !gestureActive ||
       !control ||
       !gestureOrigin
-    ) {
-      return
-    }
+    )
+  }
+
+  function handleD3Zoom(event: D3ZoomEvent<SVGRectElement, unknown>) {
+    if (!canHandleZoom()) return
     if (touchCount(event.sourceEvent) > 1) gestureAction = 'zoom'
-    if (control.hover === 'passthrough') clearTransientFocus()
-    const frame = gestureControl ?? control
+    if (control!.hover === 'passthrough') {
+      clearTransientFocus()
+      if (!canHandleZoom()) return
+    }
+    const frame = gestureControl ?? control!
     const next = windowFromTransform(frame, event.transform)
     if (gestureValue && sameWindow(frame.axis, next, gestureValue)) return
     gestureValue = cloneWindow(next)
@@ -502,7 +507,7 @@ function createZoomXControl({
     emit(next, {
       type: 'preview',
       value: next,
-      origin: gestureOrigin,
+      origin: gestureOrigin!,
       source: gestureSource,
       action: gestureAction,
     })

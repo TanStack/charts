@@ -935,6 +935,81 @@ describe('zoomX', () => {
     container.remove()
   })
 
+  it('guards passthrough pan against synchronous resize or window replacement during focus clear', () => {
+    const rows = [
+      { x: 2, y: 5 },
+      { x: 8, y: 5 },
+    ]
+    for (const mode of ['resize', 'replace'] as const) {
+      let accepted: ZoomXWindow<number> = { start: 2, end: 8 }
+      let width = 480
+      const calls: ZoomXChange<number>[] = []
+      const container = document.createElement('div')
+      document.body.append(container)
+      let host!: ChartHost<(typeof rows)[number], number, number>
+      const options = (): ChartHostOptions<
+        (typeof rows)[number],
+        number,
+        number
+      > => ({
+        definition: defineChart({
+          marks: [dot(rows, { x: 'x', y: 'y' })],
+          scales: {
+            x: { scale: scaleLinear().domain([accepted.start, accepted.end]) },
+            y: { scale: scaleLinear().domain([0, 10]) },
+          },
+          controls: [
+            zoomX({
+              id: 'window',
+              window: controlledSignal<
+                ZoomXWindow<number>,
+                ZoomXChange<number>
+              >(accepted, (next, { reason }) => {
+                calls.push(reason)
+                accepted = copyWindow(next)
+                host.update(options())
+              }),
+              extent: [0, 10],
+              scaleExtent: [1, 4],
+              hover: 'passthrough',
+            }),
+          ],
+        }),
+        width,
+        height: 240,
+        ariaLabel: `Reentrant zoom ${mode}`,
+        onFocusChange: (point) => {
+          if (point !== null) return
+          if (mode === 'resize') {
+            width = 600
+          } else {
+            accepted = { start: 4, end: 9 }
+          }
+          host.update(options())
+        },
+      })
+      host = mountChart(container, options())
+      const target = zoomTarget(container)
+      mockBounds(container.querySelector('svg.ts-chart')!, width, 240)
+      const [point] = host.getScene().points
+
+      target.dispatchEvent(mouse('pointermove', point!.x, point!.y))
+      target.dispatchEvent(mouse('pointerdown', point!.x, point!.y))
+      target.dispatchEvent(mouse('mousedown', point!.x, point!.y))
+      expect(() =>
+        window.dispatchEvent(mouse('mousemove', point!.x + 40, point!.y, 1)),
+      ).not.toThrow()
+      expect(calls).toEqual([])
+      if (mode === 'replace') {
+        expect(accepted).toEqual({ start: 4, end: 9 })
+      }
+      window.dispatchEvent(mouse('mouseup', point!.x + 40, point!.y))
+
+      host.destroy()
+      container.remove()
+    }
+  })
+
   it('previews and commits mouse pan, then rolls a later pan back on Escape', () => {
     const initial = { start: 2.5, end: 7.5 }
     const calls: Array<{

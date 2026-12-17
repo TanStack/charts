@@ -383,8 +383,8 @@ function createBrushXControl({
 
   function handleStart(event: D3BrushEvent<unknown>) {
     if (moving || !event.sourceEvent || !control) return
+    const passthrough = control.hover === 'passthrough'
     active = true
-    if (control.hover === 'passthrough') clearTransientFocus()
     origin = cloneRange(control.range)
     gestureRange = cloneRange(control.range)
     target = eventTarget(event.sourceEvent, control)
@@ -393,6 +393,7 @@ function createBrushXControl({
       eventView(event.sourceEvent) ??
       container.ownerDocument.defaultView ??
       undefined
+    if (passthrough) clearTransientFocus()
   }
 
   function handleBrush(event: D3BrushEvent<unknown>) {
