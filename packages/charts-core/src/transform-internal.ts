@@ -115,3 +115,15 @@ function compareChartValues(left: ChartValue, right: ChartValue): number {
   const b = right instanceof Date ? right.getTime() : right
   return a < b ? -1 : a > b ? 1 : 0
 }
+
+export function isFiniteNumber(value: unknown): value is number {
+  return Number.isFinite(value)
+}
+
+export function isChartValue(value: unknown): value is ChartValue {
+  return (
+    typeof value === 'string' ||
+    isFiniteNumber(value) ||
+    (value instanceof Date && Number.isFinite(value.getTime()))
+  )
+}

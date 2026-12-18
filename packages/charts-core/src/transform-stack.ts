@@ -5,7 +5,12 @@ import {
   type TransformValue,
   type TransformValueOutput,
 } from './transform'
-import { toArray, transformValues } from './transform-internal'
+import {
+  isChartValue,
+  isFiniteNumber,
+  toArray,
+  transformValues,
+} from './transform-internal'
 import type { ChartKey, ChartValue } from './types'
 
 export interface StackRowsYOptions<
@@ -197,18 +202,6 @@ export function stackRowsX<
       },
     ]
   })
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
-}
-
-function isChartValue(value: unknown): value is ChartValue {
-  return (
-    typeof value === 'string' ||
-    (typeof value === 'number' && Number.isFinite(value)) ||
-    (value instanceof Date && Number.isFinite(value.getTime()))
-  )
 }
 
 function isChartKey(value: unknown): value is ChartKey {

@@ -7,6 +7,7 @@ import {
   type TransformValue,
 } from './transform'
 import {
+  isFiniteNumber,
   materializeGroups,
   toArray,
   transformValues,
@@ -261,8 +262,4 @@ function normalizedDomain(domain: readonly [number, number]): [number, number] {
   if (domain[1] < domain[0]) return [domain[1], domain[0]]
   const padding = Math.abs(domain[0]) * 0.05 || 1
   return [domain[0] - padding, domain[1] + padding]
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
 }

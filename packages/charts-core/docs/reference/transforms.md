@@ -4,8 +4,8 @@ description: Typed, eager transforms for reusable application data.
 ---
 
 Transforms are ordinary functions: source rows in, typed derived data out.
-They do not rewrite mark options, retain state, cache results, or own framework
-reactivity.
+They do not rewrite mark options or own framework reactivity. They retain
+no state or cached results across calls.
 
 ## Functions
 
@@ -137,6 +137,19 @@ contain only contributors.
 `rollingWindow` and `cumulative` accept `orderBy` and ascending or descending `order`.
 Input order is used when `orderBy` is omitted. `rank` orders by its `value` and
 supports competition, dense, and ordinal ties.
+
+`rollingWindow` includes shorter windows at group boundaries by default.
+Set `partial: false` to emit only full windows. For a trailing window of 14
+rows, the first result is on row 14 of each group.
+
+Each `cumulative` row retains the input rows up to that point in its group.
+The `source` and `sourceIndexes` getters each build and cache their array on
+first access. A custom reducer receives that same `sourceIndexes` array as
+`indexes`, so it triggers the first read.
+
+Spreading or serializing every row reads both getters. For a group of
+`n` rows, this creates O(n²) array entries. Keeping every history or working
+with many small groups can use more memory than building the arrays eagerly.
 
 One-to-one transforms spread the input row and add named outputs:
 
