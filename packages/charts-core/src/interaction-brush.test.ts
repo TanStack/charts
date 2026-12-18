@@ -2,7 +2,12 @@ import { scaleLinear, scaleUtc } from 'd3-scale'
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { dot } from './dot'
 import { mountChart } from './dom'
-import { brushX, type BrushRange, type BrushXChange } from './interaction-brush'
+import {
+  brushX,
+  type BrushRange,
+  type BrushXChange,
+  type ChartControlHover,
+} from './interaction-brush'
 import {
   controlledSignal,
   type ControlledSignalChangeContext,
@@ -268,6 +273,325 @@ describe('brushX', () => {
     container.remove()
   })
 
+  it.each([
+    [undefined, false],
+    ['capture', false],
+    ['passthrough', true],
+  ] as const)(
+    'with hover %s, forwards idle blank-plot hover to point focus: %s',
+    (hover, forwards) => {
+      const focusChanges: Array<unknown> = []
+      const container = document.createElement('div')
+      document.body.append(container)
+      const host = mountChart(container, {
+        definition: definition(
+          range(dates[1], dates[2]),
+          () => {},
+          dates,
+          false,
+          hover,
+        ),
+        width: 480,
+        height: 240,
+        ariaLabel: 'Hover date range',
+        onFocusChange: (point) => focusChanges.push(point?.key ?? null),
+      })
+      mockBounds(container.querySelector('svg.ts-chart')!, 480, 240)
+      const root = container.querySelector('[data-chart-brush="window"]')!
+      const overlay = root.querySelector('.overlay')!
+      const selection = root.querySelector('.selection')!
+      const [first, , last] = host.getScene().points
+      const focused = () => focusChanges.at(-1) ?? null
+
+      overlay.dispatchEvent(pointerMove(first!.x, first!.y))
+      expect(focused()).toBe(forwards ? first!.key : null)
+
+      selection.dispatchEvent(pointerMove(last!.x, last!.y))
+      expect(focused()).toBeNull()
+
+      overlay.dispatchEvent(pointerMove(first!.x, first!.y))
+      beginMouseBrush(container)
+      expect(focused()).toBeNull()
+      root.dispatchEvent(pointerMove(first!.x, first!.y))
+      expect(focused()).toBeNull()
+      const mouseup = new MouseEvent('mouseup', {
+        bubbles: true,
+        clientX: 120,
+        clientY: 100,
+      })
+      Object.defineProperty(mouseup, 'view', { value: window })
+      window.dispatchEvent(mouseup)
+
+      overlay.dispatchEvent(pointerMove(first!.x, first!.y))
+      expect(focused()).toBe(forwards ? first!.key : null)
+
+      host.destroy()
+      container.remove()
+    },
+  )
+
+  it('clears passthrough hover focus when a mouse or touch brush starts without waiting for pointermove', () => {
+    let current = range(dates[1], dates[2])
+    const focusChanges: Array<string | null> = []
+    const container = document.createElement('div')
+    document.body.append(container)
+    let host!: ReturnType<
+      typeof mountChart<(typeof rows)[number], Date, number>
+    >
+    const options = () => ({
+      definition: definition(
+        current,
+        (next) => {
+          current = next
+          host.update(options())
+        },
+        dates,
+        false,
+        'passthrough',
+      ),
+      width: 480,
+      height: 240,
+      ariaLabel: 'Clear hover on brush start',
+      onFocusChange: (point: { key: string } | null) =>
+        focusChanges.push(point?.key ?? null),
+    })
+    host = mountChart(container, options())
+    mockBounds(container.querySelector('svg.ts-chart')!, 480, 240)
+    const overlay = container.querySelector(
+      '[data-chart-brush="window"] .overlay',
+    )!
+    const [first, , third] = host.getScene().points
+    const focused = () => focusChanges.at(-1) ?? null
+
+    overlay.dispatchEvent(pointerMove(first!.x, first!.y))
+    expect(focused()).toBe(first!.key)
+
+    const mousedown = new MouseEvent('mousedown', {
+      bubbles: true,
+      clientX: first!.x,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mousedown, 'view', { value: window })
+    overlay.dispatchEvent(mousedown)
+    expect(focused()).toBeNull()
+
+    const mousemove = new MouseEvent('mousemove', {
+      bubbles: true,
+      clientX: third!.x,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mousemove, 'view', { value: window })
+    window.dispatchEvent(mousemove)
+    expect(focused()).toBeNull()
+
+    const mouseup = new MouseEvent('mouseup', {
+      bubbles: true,
+      clientX: third!.x,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mouseup, 'view', { value: window })
+    window.dispatchEvent(mouseup)
+
+    overlay.dispatchEvent(pointerMove(first!.x, first!.y))
+    expect(focused()).toBe(first!.key)
+
+    const started = touchPoint(1, first!.x, first!.y, overlay)
+    dispatchTouch(overlay, 'touchstart', [started], [started])
+    expect(focused()).toBeNull()
+
+    const moved = touchPoint(1, third!.x, first!.y, overlay)
+    dispatchTouch(overlay, 'touchmove', [moved], [moved])
+    expect(focused()).toBeNull()
+    dispatchTouch(overlay, 'touchend', [], [moved])
+
+    overlay.dispatchEvent(pointerMove(first!.x, first!.y))
+    expect(focused()).toBe(first!.key)
+
+    host.destroy()
+    container.remove()
+  })
+
+  it('preserves brush gesture across reentrant rebuild and cleans up on synchronous destroy during focus clear', () => {
+    let current = range(dates[1], dates[2])
+    const events: BrushXChange<Date>[] = []
+    let mode: 'rebuild' | 'destroy' = 'rebuild'
+    const rebuildContainer = document.createElement('div')
+    document.body.append(rebuildContainer)
+    let rebuildHost!: ReturnType<
+      typeof mountChart<(typeof rows)[number], Date, number>
+    >
+    const rebuildOptions = () => ({
+      definition: definition(
+        current,
+        (next, reason) => {
+          current = next
+          events.push(reason)
+          rebuildHost.update(rebuildOptions())
+        },
+        dates,
+        false,
+        'passthrough',
+      ),
+      width: 480,
+      height: 240,
+      ariaLabel: 'Reentrant brush rebuild',
+      onFocusChange: (point: { key: string } | null) => {
+        if (point === null && mode === 'rebuild') {
+          rebuildHost.update(rebuildOptions())
+        }
+      },
+    })
+    rebuildHost = mountChart(rebuildContainer, rebuildOptions())
+    mockBounds(rebuildContainer.querySelector('svg.ts-chart')!, 480, 240)
+    const overlay = rebuildContainer.querySelector(
+      '[data-chart-brush="window"] .overlay',
+    )!
+    const [first, , third] = rebuildHost.getScene().points
+
+    overlay.dispatchEvent(pointerMove(first!.x, first!.y))
+    const mousedown = new MouseEvent('mousedown', {
+      bubbles: true,
+      clientX: first!.x,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mousedown, 'view', { value: window })
+    overlay.dispatchEvent(mousedown)
+
+    const mousemove = new MouseEvent('mousemove', {
+      bubbles: true,
+      clientX: third!.x,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mousemove, 'view', { value: window })
+    window.dispatchEvent(mousemove)
+    const mouseup = new MouseEvent('mouseup', {
+      bubbles: true,
+      clientX: third!.x,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mouseup, 'view', { value: window })
+    window.dispatchEvent(mouseup)
+
+    expect(events.some((event) => event.type === 'preview')).toBe(true)
+    expect(events.at(-1)?.type).toBe('commit')
+    rebuildHost.destroy()
+    rebuildContainer.remove()
+
+    mode = 'destroy'
+    const removed = vi.spyOn(window, 'removeEventListener')
+    const destroyContainer = document.createElement('div')
+    document.body.append(destroyContainer)
+    let destroyHost!: ReturnType<
+      typeof mountChart<(typeof rows)[number], Date, number>
+    >
+    destroyHost = mountChart(destroyContainer, {
+      definition: definition(
+        range(dates[1], dates[2]),
+        () => {},
+        dates,
+        false,
+        'passthrough',
+      ),
+      width: 480,
+      height: 240,
+      ariaLabel: 'Reentrant brush destroy',
+      onFocusChange: (point: { key: string } | null) => {
+        if (point === null && mode === 'destroy') {
+          destroyHost.destroy()
+        }
+      },
+    })
+    mockBounds(destroyContainer.querySelector('svg.ts-chart')!, 480, 240)
+    const destroyOverlay = destroyContainer.querySelector(
+      '[data-chart-brush="window"] .overlay',
+    )!
+    destroyOverlay.dispatchEvent(pointerMove(first!.x, first!.y))
+    removed.mockClear()
+    const destroyDown = new MouseEvent('mousedown', {
+      bubbles: true,
+      clientX: first!.x,
+      clientY: first!.y,
+    })
+    Object.defineProperty(destroyDown, 'view', { value: window })
+    expect(() => destroyOverlay.dispatchEvent(destroyDown)).not.toThrow()
+    expect(removed.mock.calls.map(([type]) => type)).toEqual(
+      expect.arrayContaining(['mousemove', 'mouseup']),
+    )
+    removed.mockRestore()
+    destroyContainer.remove()
+  })
+
+  it('aborts passthrough brush when focus clear resizes the host', () => {
+    let width = 480
+    let current = range(dates[1], dates[2])
+    const events: BrushXChange<Date>[] = []
+    const container = document.createElement('div')
+    document.body.append(container)
+    let host!: ReturnType<
+      typeof mountChart<(typeof rows)[number], Date, number>
+    >
+    const options = () => ({
+      definition: definition(
+        current,
+        (next, reason) => {
+          current = next
+          events.push(reason)
+          host.update(options())
+        },
+        dates,
+        false,
+        'passthrough',
+      ),
+      width,
+      height: 240,
+      ariaLabel: 'Resize during focus clear brush',
+      onFocusChange: (point: { key: string } | null) => {
+        if (point === null && width === 480) {
+          width = 640
+          host.update(options())
+          mockBounds(container.querySelector('svg.ts-chart')!, 640, 240)
+        }
+      },
+    })
+    host = mountChart(container, options())
+    mockBounds(container.querySelector('svg.ts-chart')!, 480, 240)
+    const overlay = () =>
+      container.querySelector('[data-chart-brush="window"] .overlay')!
+    const [first] = host.getScene().points
+
+    overlay().dispatchEvent(pointerMove(first!.x, first!.y))
+    const mousedown = new MouseEvent('mousedown', {
+      bubbles: true,
+      clientX: first!.x,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mousedown, 'view', { value: window })
+    overlay().dispatchEvent(mousedown)
+
+    const dragX = first!.x + 120
+    const mousemove = new MouseEvent('mousemove', {
+      bubbles: true,
+      clientX: dragX,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mousemove, 'view', { value: window })
+    window.dispatchEvent(mousemove)
+    const mouseup = new MouseEvent('mouseup', {
+      bubbles: true,
+      clientX: dragX,
+      clientY: first!.y,
+    })
+    Object.defineProperty(mouseup, 'view', { value: window })
+    window.dispatchEvent(mouseup)
+
+    expect(width).toBe(640)
+    expect(events).toEqual([])
+    expect(current).toEqual(range(dates[1], dates[2]))
+
+    host.destroy()
+    container.remove()
+  })
+
   it('tells format which handle it is labeling', () => {
     const container = document.createElement('div')
     document.body.append(container)
@@ -387,6 +711,7 @@ describe('brushX', () => {
       const scale = host.getScene().scales.x!
       dragMouse(selection, center, center + scale.map(1.6) - scale.map(1))
       expect(changes.at(-1)).toEqual({ start: 1, end: 100 })
+
       host.destroy()
       container.remove()
     },
@@ -437,6 +762,7 @@ function definition(
   onChange: (value: BrushRange<Date>, reason: BrushXChange<Date>) => void,
   values: readonly Date[] = dates,
   reverse = false,
+  hover?: ChartControlHover,
 ) {
   return defineChart({
     marks: [dot(rows, { x: 'date', y: 'value' })],
@@ -452,6 +778,7 @@ function definition(
           (next, { reason }) => onChange(next, reason),
         ),
         values,
+        hover,
         ariaLabel: 'Visible date range',
         format: (date) =>
           date.toLocaleDateString('en-US', {
@@ -596,6 +923,24 @@ function dispatchTouch(
     view: { value: window },
   })
   target.dispatchEvent(event)
+}
+
+function pointerMove(clientX: number, clientY: number) {
+  return new MouseEvent('pointermove', { bubbles: true, clientX, clientY })
+}
+
+function mockBounds(element: Element, width: number, height: number) {
+  vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({
+    x: 0,
+    y: 0,
+    top: 0,
+    right: width,
+    bottom: height,
+    left: 0,
+    width,
+    height,
+    toJSON: () => ({}),
+  })
 }
 
 function rectGeometry(element: SVGRectElement) {
