@@ -114,7 +114,7 @@ describe('CI workflow contract', () => {
     assert.doesNotMatch(setupAction, /playwright-\d+\.\d+\.\d+/)
   })
 
-  test('keeps packed-consumer installs offline without resolving optional peers', () => {
+  test('keeps packed-consumer installs offline without resolving optional peers', async () => {
     assert.equal(
       (packedConsumer.match(/autoInstallPeers: false/g) ?? []).length,
       2,
@@ -123,14 +123,53 @@ describe('CI workflow contract', () => {
       (packedConsumer.match(/strictPeerDependencies: true/g) ?? []).length,
       1,
     )
+    // The main consumer installs fully offline.
     assert.equal(
       (
         packedConsumer.match(
           /\['install', '--offline', '--ignore-scripts', '--frozen-lockfile=false'\]/g,
         ) ?? []
       ).length,
-      2,
+      1,
     )
+    assert.equal(
+      (packedConsumer.match(/npm_config_offline: 'true'/g) ?? []).length,
+      1,
+    )
+    // The strict-peer React 18 fixture checks peers against registry
+    // versions, so it may read metadata on a cold cache. It still skips
+    // install scripts and uses only exact pinned React versions.
+    assert.equal(
+      (
+        packedConsumer.match(
+          /\[\s*'install',\s*'--prefer-offline',\s*'--ignore-scripts',\s*'--frozen-lockfile=false',\s*\]/g,
+        ) ?? []
+      ).length,
+      1,
+    )
+    assert.doesNotMatch(
+      packedConsumer,
+      /'install',(?!\s*'--(?:prefer-)?offline')/,
+    )
+    const react18Compat = JSON.parse(
+      await readFile(
+        resolve(
+          import.meta.dirname,
+          '../packages/react-18-compat/package.json',
+        ),
+        'utf8',
+      ),
+    )
+    for (const name of [
+      'react',
+      'react-dom',
+      '@types/react',
+      '@types/react-dom',
+    ]) {
+      const version =
+        react18Compat.dependencies[name] ?? react18Compat.devDependencies[name]
+      assert.match(version, /^\d+\.\d+\.\d+$/, `${name} must stay pinned`)
+    }
     assert.match(unifiedArtifact, /'autoInstallPeers: false'/)
     assert.match(unifiedArtifact, /linkedUnifiedConsumerDependencies\(/)
     assert.match(
