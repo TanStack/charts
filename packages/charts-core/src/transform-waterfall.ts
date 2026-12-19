@@ -6,6 +6,7 @@ import type {
   TransformValue,
 } from './transform'
 import {
+  isFiniteNumber,
   materializeGroups,
   orderedIndexes,
   toArray,
@@ -153,8 +154,4 @@ function assertTotalGroupNames<TDatum>(
       )
     }
   }
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
 }

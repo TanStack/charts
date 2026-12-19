@@ -4,7 +4,13 @@ import type {
   TransformValue,
   TransformValueOutput,
 } from './transform'
-import { toArray, transformKey, transformValues } from './transform-internal'
+import {
+  isChartValue,
+  isFiniteNumber,
+  toArray,
+  transformKey,
+  transformValues,
+} from './transform-internal'
 import type { ChartValue } from './types'
 
 export interface MosaicOptions<
@@ -429,18 +435,6 @@ function sumValues(values: readonly number[]): number {
 
 function midpoint(start: number, end: number): number {
   return start + (end - start) / 2
-}
-
-function isChartValue(value: unknown): value is ChartValue {
-  return (
-    typeof value === 'string' ||
-    isFiniteNumber(value) ||
-    (value instanceof Date && Number.isFinite(value.getTime()))
-  )
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
 }
 
 function formatCategory(value: ChartValue): string {

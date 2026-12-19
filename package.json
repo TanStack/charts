@@ -54,6 +54,7 @@
     "conformance:quick": "node scripts/compare-plot-catalog.mjs --profile=quick",
     "conformance:size": "node scripts/compare-plot-catalog.mjs --size-only",
     "performance:pointer": "node --expose-gc scripts/measure-pointer-resolution.mjs",
+    "performance:transforms": "node --expose-gc scripts/measure-transforms.mjs",
     "motion:poc": "node scripts/record-motion-poc.mjs",
     "motion:update:poc": "node scripts/record-motion-update-poc.mjs",
     "react-native:poc:bundle": "node scripts/measure-react-native-poc.mjs",

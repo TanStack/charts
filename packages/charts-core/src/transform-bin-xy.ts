@@ -7,6 +7,7 @@ import type {
 } from './transform'
 import type { TransformOutputRow, TransformOutputs } from './transform-reduce'
 import {
+  isFiniteNumber,
   materializeGroups,
   toArray,
   transformValues,
@@ -169,8 +170,4 @@ function histogram<TRow>(
       .thresholds(boundaries.slice(1, -1))
   } else if (typeof thresholds === 'number') result.thresholds(thresholds)
   return result
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
 }
