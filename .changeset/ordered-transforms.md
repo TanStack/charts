@@ -2,4 +2,4 @@
 '@tanstack/charts': patch
 ---
 
-Reuse running aggregates in cumulative transforms and avoid intermediate value arrays in rolling reductions. Cumulative source rows and indexes are materialized on first access.
+Reuse running aggregates and build history on first access when all cumulative reducers are built-in strings. Avoid intermediate value arrays in rolling reductions.

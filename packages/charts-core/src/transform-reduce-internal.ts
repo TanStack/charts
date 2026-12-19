@@ -51,15 +51,9 @@ export function assertTransformOutputNames(
 
 export type Accumulator = [value: number, count: number]
 
-interface CumulativePrefix {
-  states: Accumulator[]
-  indexes: () => readonly number[]
-}
-
-// Cumulative rows supply only the new index. Custom reducers need the full prefix.
 export type ReduceRow = (
   indexes: readonly number[],
-  prefix?: CumulativePrefix,
+  states?: Accumulator[],
 ) => Record<string, unknown>
 
 export function reducePreparedOutputs<TDatum, TOutputs>(
@@ -67,25 +61,24 @@ export function reducePreparedOutputs<TDatum, TOutputs>(
   indexes: readonly number[],
   group: Readonly<Record<string, unknown>>,
   outputs: PreparedTransformOutputs<TDatum>,
-  prefix?: CumulativePrefix,
+  states?: Accumulator[],
 ): TransformOutputRow<TOutputs> {
   return Object.fromEntries(
     outputs.map(([name, reduce, column], slot) => {
       if (typeof reduce === 'function') {
-        const selected = prefix?.indexes() ?? indexes
         return [
           name,
           reduce({
-            values: selected.map((i) => column[i]).filter(isFiniteNumber),
-            data: selected.filter((i) => i in data).map((i) => data[i]),
-            indexes: selected,
+            values: indexes.map((i) => column[i]).filter(isFiniteNumber),
+            data: indexes.filter((i) => i in data).map((i) => data[i]),
+            indexes,
             group,
           }),
         ]
       }
 
       const extremum = reduce === 'min' || reduce === 'max'
-      let [result, count] = prefix?.states[slot] ?? [extremum ? NaN : 0, 0]
+      let [result, count] = states?.[slot] ?? [extremum ? NaN : 0, 0]
       for (const index of indexes) {
         // Count rows even when their values are missing, but skip holes in sparse arrays.
         const value = reduce === 'count' ? Number(index in data) : column[index]
@@ -94,7 +87,7 @@ export function reducePreparedOutputs<TDatum, TOutputs>(
         else result += value
         count++
       }
-      if (prefix) prefix.states[slot] = [result, count]
+      if (states) states[slot] = [result, count]
       return [name, reduce === 'mean' ? result / count : result]
     }),
   ) as TransformOutputRow<TOutputs>
@@ -107,7 +100,7 @@ export function orderedTransform<TDatum extends object, TResult>(
     outputs: TransformOutputs<TDatum>
   },
   transform: 'cumulative' | 'rollingWindow',
-  collect: (order: number[], row: ReduceRow) => TResult[],
+  collect: (order: number[], row: ReduceRow, hasCustom: boolean) => TResult[],
 ) {
   assertTransformOutputNames(
     options.outputs,
@@ -115,10 +108,13 @@ export function orderedTransform<TDatum extends object, TResult>(
     transform,
   )
   const outputs = prepareOutputs(data, options.outputs)
+  const hasCustom = outputs.some(([, reduce]) => typeof reduce === 'function')
   return materializeGroups(data, options.by).flatMap(({ group, indexes }) => {
-    const order = orderedIndexes(data, indexes, options.orderBy, options.order)
-    return collect(order, (indices, prefix) =>
-      reducePreparedOutputs(data, indices, group, outputs, prefix),
+    return collect(
+      orderedIndexes(data, indexes, options.orderBy, options.order),
+      (indices, states) =>
+        reducePreparedOutputs(data, indices, group, outputs, states),
+      hasCustom,
     )
   })
 }

@@ -37,20 +37,32 @@ export function cumulative<
   },
 ): CumulativeDatum<TDatum, TOutputs>[] {
   const data = toArray(source)
-  return orderedTransform(data, options, 'cumulative', (ordered, reduce) => {
-    const states: Accumulator[] = []
-    let prefix: Prefix<TDatum> | undefined
-    return ordered.map((index) => {
-      prefix = { datum: data[index], index, previous: prefix }
-      return cumulativeRow(prefix, reduce, states) as CumulativeDatum<
-        TDatum,
-        TOutputs
-      >
-    })
-  })
+  return orderedTransform(
+    data,
+    options,
+    'cumulative',
+    (ordered, reduce, hasCustom) => {
+      const states: Accumulator[] = []
+      let prefix: Prefix<TDatum> | undefined
+      return ordered.map((index, position) => {
+        // A custom reducer can replace or delete earlier rows between calls.
+        if (hasCustom) {
+          const sourceIndexes = ordered.slice(0, position + 1)
+          return {
+            ...data[index],
+            source: sourceIndexes.map((i) => data[i]),
+            sourceIndexes,
+            ...reduce(sourceIndexes),
+          }
+        }
+        prefix = [data[index], index, prefix]
+        return cumulativeRow(prefix, reduce, states)
+      })
+    },
+  ) as CumulativeDatum<TDatum, TOutputs>[]
 }
 
-type Prefix<T> = { datum: T; index: number; previous?: Prefix<T> }
+type Prefix<T> = [datum: T, index: number, previous?: Prefix<T>]
 
 // Keep only the prefix reachable from this row, never the group or input array.
 function cumulativeRow<T>(
@@ -58,23 +70,22 @@ function cumulativeRow<T>(
   reduce: ReduceRow,
   states: Accumulator[],
 ) {
-  function history<Key extends 'datum' | 'index'>(key: Key) {
+  function history<Key extends 0 | 1>(key: Key) {
     const values: Prefix<T>[Key][] = []
-    for (let node: Prefix<T> | undefined = prefix; node; node = node.previous)
+    for (let node: Prefix<T> | undefined = prefix; node; node = node[2])
       values.push(node[key])
     return values.reverse()
   }
   let source: T[] | undefined
   let indexes: number[] | undefined
-  const getIndexes = () => (indexes ??= history('index'))
   return {
-    ...prefix.datum,
+    ...prefix[0],
     get source() {
-      return (source ??= history('datum'))
+      return (source ??= history(0))
     },
     get sourceIndexes() {
-      return getIndexes()
+      return (indexes ??= history(1))
     },
-    ...reduce([prefix.index], { states, indexes: getIndexes }),
+    ...reduce([prefix[1]], states),
   }
 }

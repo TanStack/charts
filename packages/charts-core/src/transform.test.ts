@@ -475,6 +475,8 @@ describe('rolling and cumulative reducers', () => {
         reduce: (context: TransformReduceContext<{ v: number }>) => context,
       },
     } as const
+    const counts = cumulative(data, { outputs: { count: outputs.count } })
+    expect(counts.map((row) => row.count)).toEqual([1, 1, 2])
     for (const rows of [
       rollingWindow(data, { size: 3, outputs }),
       cumulative(data, { outputs }),
@@ -485,6 +487,47 @@ describe('rolling and cumulative reducers', () => {
       for (const row of rows)
         expect(row.context.indexes).toBe(row.sourceIndexes)
     }
+  })
+
+  it('rereads rows replaced by a cumulative reducer for later prefixes', () => {
+    const original = { v: 1 }
+    const replacement = { v: 3 }
+    const input = [original, { v: 2 }]
+    const [first, second] = cumulative(input, {
+      outputs: {
+        total: { value: 'v', reduce: 'sum' },
+        seen: {
+          reduce: ({ data }) => {
+            if (data.length === 1) input[0] = replacement
+            return data
+          },
+        },
+      },
+    })
+    expect(first.source[0]).toBe(original)
+    expect(second.source[0]).toBe(replacement)
+    expect(second.seen).toEqual(second.source)
+    expect(second.total).toBe(3)
+  })
+
+  it('skips rows deleted by a cumulative reducer in later counts', () => {
+    const input = [{ v: 1 }, { v: 2 }]
+    const [first, second] = cumulative(input, {
+      outputs: {
+        count: { reduce: 'count' },
+        seen: {
+          reduce: ({ data, indexes }) => {
+            if (indexes.length === 1) delete input[0]
+            return data
+          },
+        },
+      },
+    })
+    expect(first.count).toBe(1)
+    expect(second.count).toBe(1)
+    expect(second.seen).toEqual([input[1]])
+    expect(second.source).toEqual([undefined, input[1]])
+    expect(second.sourceIndexes).toEqual([0, 1])
   })
 
   it('orders dates by timestamp even when valueOf is overridden', () => {

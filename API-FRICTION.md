@@ -4937,8 +4937,12 @@ Each entry records:
   duplicate implementation/tests remain removed.
 - History retention follow-up. The moving average and cumulative histogram
   render without reading `source` or `sourceIndexes`, yet each row must retain
-  its history. For 3,000 cumulative rows in Node 24, lazy arrays cut retained
+  its history. For 3,000 cumulative sums in Node 24, lazy arrays cut retained
   heap from 69 to 2 MiB. Reading both arrays on every row raised it to 86 MiB.
+  A custom reducer could replace or delete an earlier input row, leaving the
+  cached history and running count inconsistent with later reducer inputs.
+  Regression tests verify that function reducers reread the prefix and that
+  built-in counts still skip missing rows.
 - Fold follow-up verification: runtime and type tests cover authored field
   order, heterogeneous key/value correlation, collisions, missing values,
   direct lineage, generators, empty inputs, and option errors. Cases 27, 30,

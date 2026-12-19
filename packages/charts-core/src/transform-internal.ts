@@ -70,17 +70,16 @@ export function materializeGroups<
     typeof by === 'string'
       ? [[by, by as TransformValue<TDatum, TransformKey>] as const]
       : (Object.entries(by) as [string, TransformValue<TDatum, TransformKey>][])
-  const values = entries.map(([name, value]) => ({
-    name,
-    values: transformValues(data, value),
-  }))
+  const values = entries.map(
+    ([name, value]) => [name, transformValues(data, value)] as const,
+  )
   const groups = new Map<
     string,
     { group: Record<string, TransformKey>; indexes: number[] }
   >()
   data.forEach((_, index) => {
     const group = Object.fromEntries(
-      values.map(({ name, values: fieldValues }) => [name, fieldValues[index]]),
+      values.map(([name, fieldValues]) => [name, fieldValues[index]]),
     ) as Record<string, TransformKey>
     const identity = transformKey(Object.values(group))
     const existing = groups.get(identity)
