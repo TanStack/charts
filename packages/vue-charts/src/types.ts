@@ -2,6 +2,7 @@ import type { StyleValue, VNodeChild } from 'vue'
 import type {
   ChartHostCommonOptions,
   ChartHostOptions,
+  ChartRenderer,
   ChartTooltipBodyContext,
   ChartValue,
 } from '@tanstack/charts'
@@ -29,4 +30,11 @@ export type ChartProps<
   TDatum = unknown,
   TXValue extends ChartValue = ChartValue,
   TYValue extends ChartValue = ChartValue,
-> = ChartHostOptions<TDatum, TXValue, TYValue> & ChartPresentationProps
+> = ChartHostOptions<TDatum, TXValue, TYValue> &
+  ChartPresentationProps & {
+    /**
+     * Renderer for the chart surface, such as `motion()`. Overrides
+     * `renderSvg`. `onRender` still requires an SVG surface.
+     */
+    renderer?: ChartRenderer<TDatum, TXValue, TYValue>
+  }

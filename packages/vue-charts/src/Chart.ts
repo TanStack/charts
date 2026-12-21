@@ -60,6 +60,7 @@ const ChartImplementation = defineComponent({
     idPrefix: String,
     className: String,
     renderSvg: Function,
+    renderer: Object,
     measureText: Function,
     onFocusChange: Function,
     onFocusGroupChange: Function,
@@ -205,13 +206,14 @@ function toHostOptions<
     class: _class,
     style: _style,
     renderSvg,
+    renderer,
     onRender,
     ...options
   } = props
   return {
     ...options,
     idPrefix,
-    renderer: resolveRenderer(renderSvg ?? renderChartSvg),
+    renderer: renderer ?? resolveRenderer(renderSvg ?? renderChartSvg),
     onRender: adaptOnRender(onRender),
     onTooltipBodyChange,
   }

@@ -5,6 +5,10 @@ import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { defineChart, lineY } from '@tanstack/charts'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { portal } from '@tanstack/charts/tooltip/portal'
+import { motion } from '@tanstack/charts/motion'
+import { renderChartSvg } from '@tanstack/charts/svg'
+import { createSvgChartRenderer } from '@tanstack/charts/svg/renderer'
+import type { ChartRenderer } from '@tanstack/charts'
 import { scaleLinear } from 'd3-scale'
 import { Chart } from './Chart'
 import type { ChartTooltipBodySlotContext } from './types'
@@ -101,6 +105,53 @@ describe('Vue adapter', () => {
       expect(target.childElementCount).toBe(0)
       target.remove()
     }
+  })
+
+  it('mounts a supplied renderer', async () => {
+    const svgRenderer = createSvgChartRenderer(renderChartSvg)
+    const renderer: ChartRenderer<any, any, any> = {
+      id: 'spy',
+      prerender: vi.fn(svgRenderer.prerender),
+      mount: vi.fn(svgRenderer.mount),
+    }
+    const target = document.createElement('div')
+    const app = createSSRApp({
+      render: () =>
+        h(Chart, {
+          definition,
+          width: 480,
+          height: 260,
+          ariaLabel: 'Revenue',
+          renderer,
+        }),
+    })
+
+    app.mount(target)
+    await nextTick()
+    expect(renderer.prerender).toHaveBeenCalled()
+    expect(renderer.mount).toHaveBeenCalledTimes(1)
+    expect(target.querySelector('svg')).not.toBeNull()
+    app.unmount()
+  })
+
+  it('animates with motion()', async () => {
+    const target = document.createElement('div')
+    const app = createSSRApp({
+      render: () =>
+        h(Chart, {
+          definition,
+          width: 480,
+          height: 260,
+          ariaLabel: 'Revenue',
+          renderer: motion(),
+        }),
+    })
+
+    app.mount(target)
+    await nextTick()
+    expect(target.querySelector('svg')).not.toBeNull()
+    app.unmount()
+    expect(target.childElementCount).toBe(0)
   })
 
   it('mounts and cleans up the shared host', async () => {
