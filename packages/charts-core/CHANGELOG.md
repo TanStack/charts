@@ -1,5 +1,11 @@
 # @tanstack/charts
 
+## 1.5.1
+
+### Patch Changes
+
+- [#276](https://github.com/TanStack/charts/pull/276) [`927e054`](https://github.com/TanStack/charts/commit/927e0542ef638b9ae2345d5f51f6351ce69a697b) - Build mixed Canvas and SVG layers in linear time without repeatedly copying previously collected nodes.
+
 ## 1.5.0
 
 ### Minor Changes
