@@ -70,17 +70,16 @@ export function materializeGroups<
     typeof by === 'string'
       ? [[by, by as TransformValue<TDatum, TransformKey>] as const]
       : (Object.entries(by) as [string, TransformValue<TDatum, TransformKey>][])
-  const values = entries.map(([name, value]) => ({
-    name,
-    values: transformValues(data, value),
-  }))
+  const values = entries.map(
+    ([name, value]) => [name, transformValues(data, value)] as const,
+  )
   const groups = new Map<
     string,
     { group: Record<string, TransformKey>; indexes: number[] }
   >()
   data.forEach((_, index) => {
     const group = Object.fromEntries(
-      values.map(({ name, values: fieldValues }) => [name, fieldValues[index]]),
+      values.map(([name, fieldValues]) => [name, fieldValues[index]]),
     ) as Record<string, TransformKey>
     const identity = transformKey(Object.values(group))
     const existing = groups.get(identity)
@@ -114,4 +113,16 @@ function compareChartValues(left: ChartValue, right: ChartValue): number {
   const a = left instanceof Date ? left.getTime() : left
   const b = right instanceof Date ? right.getTime() : right
   return a < b ? -1 : a > b ? 1 : 0
+}
+
+export function isFiniteNumber(value: unknown): value is number {
+  return Number.isFinite(value)
+}
+
+export function isChartValue(value: unknown): value is ChartValue {
+  return (
+    typeof value === 'string' ||
+    isFiniteNumber(value) ||
+    (value instanceof Date && Number.isFinite(value.getTime()))
+  )
 }
