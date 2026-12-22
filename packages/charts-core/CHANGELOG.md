@@ -1,5 +1,11 @@
 # @tanstack/charts
 
+## 1.6.1
+
+### Patch Changes
+
+- [#290](https://github.com/TanStack/charts/pull/290) [`6b2e8d5`](https://github.com/TanStack/charts/commit/6b2e8d566dcae7e582ef833a0b35ab85da85a842) - Reuse running aggregates and build history on first access when all cumulative reducers are built-in strings. Avoid intermediate value arrays in rolling reductions.
+
 ## 1.6.0
 
 ### Minor Changes
