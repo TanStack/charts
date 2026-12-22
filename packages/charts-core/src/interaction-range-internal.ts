@@ -53,7 +53,8 @@ export function resolveControlHoverPassthrough(
   hover: ChartControlHover | undefined,
   owner: string,
 ): boolean {
-  if (hover === undefined || hover === 'capture') return false
-  if (hover === 'passthrough') return true
-  throw new TypeError(`${owner} hover must be "capture" or "passthrough"`)
+  if (hover && hover !== 'capture' && hover !== 'passthrough') {
+    throw new TypeError(`${owner} hover must be "capture" or "passthrough"`)
+  }
+  return hover === 'passthrough'
 }

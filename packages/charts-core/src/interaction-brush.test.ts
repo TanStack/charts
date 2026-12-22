@@ -592,6 +592,135 @@ describe('brushX', () => {
     container.remove()
   })
 
+  it.each<{
+    hover?: ChartControlHover
+    when: 'focus clear' | 'press' | 'first preview'
+    change: Partial<{
+      width: number
+      height: number
+      left: number
+      domain: [number, number]
+    }>
+    expected: BrushXChange<number>['type'][]
+  }>([
+    {
+      when: 'first preview',
+      change: { height: 300 },
+      expected: ['preview', 'preview', 'commit'],
+    },
+    {
+      when: 'first preview',
+      change: { width: 640 },
+      expected: ['preview', 'preview', 'commit'],
+    },
+    {
+      hover: 'passthrough',
+      when: 'first preview',
+      change: { width: 640 },
+      expected: ['preview', 'preview', 'commit'],
+    },
+    {
+      hover: 'passthrough',
+      when: 'focus clear',
+      change: { height: 300 },
+      expected: ['preview', 'preview', 'commit'],
+    },
+    {
+      hover: 'passthrough',
+      when: 'focus clear',
+      change: { left: 140 },
+      expected: [],
+    },
+    {
+      hover: 'passthrough',
+      when: 'focus clear',
+      change: { domain: [0, 20] },
+      expected: [],
+    },
+    {
+      hover: 'passthrough',
+      when: 'press',
+      change: { width: 640 },
+      expected: [],
+    },
+  ])(
+    'on $when with hover $hover, a $change update ends in $expected',
+    ({ hover, when, change, expected }) => {
+      let layout = {
+        width: 480,
+        height: 240,
+        left: 40,
+        domain: [0, 10] as [number, number],
+      }
+      let current: BrushRange<number> = { start: 0, end: 0 }
+      const events: BrushXChange<number>['type'][] = []
+      const container = document.createElement('div')
+      document.body.append(container)
+      const relayout = (at: typeof when) => {
+        if (at === when) layout = { ...layout, ...change }
+        host.update(options())
+      }
+      const options = () => ({
+        definition: defineChart({
+          marks: [dot([{ x: 2, y: 2 }], { x: 'x', y: 'y' })],
+          scales: {
+            x: { scale: scaleLinear().domain(layout.domain) },
+            y: { scale: scaleLinear },
+          },
+          margin: { top: 10, right: 20, bottom: 30, left: layout.left },
+          controls: [
+            brushX({
+              id: 'window',
+              range: controlledSignal<BrushRange<number>, BrushXChange<number>>(
+                current,
+                (next, { reason }) => {
+                  current = next
+                  events.push(reason.type)
+                  relayout('first preview')
+                },
+              ),
+              keyboard: false,
+              hover,
+            }),
+          ],
+        }),
+        width: layout.width,
+        height: layout.height,
+        ariaLabel: 'Layout change during brush',
+        onFocusChange: (point: { key: string } | null) => {
+          if (point === null) relayout('focus clear')
+        },
+      })
+      const host = mountChart(container, options())
+      mockBounds(container.querySelector('svg.ts-chart')!, 480, 240)
+      const overlay = container.querySelector(
+        '[data-chart-brush="window"] .overlay',
+      )!
+      const { x, y } = host.getScene().points[0]!
+      const mouse = (type: string, clientX: number) => {
+        const event = new MouseEvent(type, {
+          bubbles: true,
+          clientX,
+          clientY: y,
+        })
+        Object.defineProperty(event, 'view', { value: window })
+        return event
+      }
+
+      overlay.dispatchEvent(pointerMove(x, y))
+      overlay.dispatchEvent(mouse('mousedown', x))
+      relayout('press')
+      window.dispatchEvent(mouse('mousemove', x + 60))
+      window.dispatchEvent(mouse('mousemove', x + 120))
+      window.dispatchEvent(mouse('mouseup', x + 120))
+
+      expect(events).toEqual(expected)
+
+      host.destroy()
+      container.remove()
+    },
+  )
+
   it('tells format which handle it is labeling', () => {
     const container = document.createElement('div')
     document.body.append(container)

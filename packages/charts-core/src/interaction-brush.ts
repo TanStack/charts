@@ -329,14 +329,21 @@ function createBrushXControl({
 
       if (
         active &&
-        previous?.width === next.width &&
-        previous.height === next.height &&
         gestureRange &&
         origin &&
+        sameRange(next.axis, next.range, gestureRange) &&
+        // Until the drag moves the range, clearing passed-through focus on
+        // press can still relayout the chart and shift the x mapping.
+        (!next.hover ||
+          gestureRange !== origin ||
+          next.axis.extent.every(
+            (position) =>
+              previous!.axis.scale.map(next.axis.valueAt(position)) ===
+              next.axis.scale.map(next.axis.valueAt(position)),
+          )) &&
         (!next.axis.values ||
           (next.axis.indexOf(origin.start) >= 0 &&
-            next.axis.indexOf(origin.end) >= 0)) &&
-        sameRange(next.axis, next.range, gestureRange)
+            next.axis.indexOf(origin.end) >= 0))
       ) {
         decorate()
         return
@@ -353,16 +360,11 @@ function createBrushXControl({
       moveTo(next.range)
     },
     contains(eventTarget) {
-      return (
-        active || Boolean(eventTarget && root.contains(eventTarget as Node))
-      )
+      return active || root.contains(eventTarget as Node | null)
     },
     passesHover(eventTarget) {
-      return Boolean(
-        control?.hover &&
-        !active &&
-        (eventTarget === root || eventTarget === overlay),
-      )
+      if (active || !control?.hover) return false
+      return eventTarget === root || eventTarget === overlay
     },
     destroy() {
       if (active) {
@@ -389,8 +391,7 @@ function createBrushXControl({
     if (moving || !event.sourceEvent || !control) return
     const source = event.sourceEvent
     active = true
-    origin = cloneRange(control.range)
-    gestureRange = cloneRange(control.range)
+    gestureRange = origin = cloneRange(control.range)
     target = eventTarget(source, control)
     activeInput = isTouchSource(source) ? 'touch' : 'mouse'
     activeView =
