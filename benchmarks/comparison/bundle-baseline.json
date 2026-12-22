@@ -11,8 +11,8 @@
   "sources": {
     "tanstack": {
       "kind": "workspace",
-      "revision": "8048c9829cd0fa469d10efc5ae08d58e030ad1a4",
-      "inputDigest": "sha256:aec341e7d40457b79219e43abade481ccf066b50b127d868cba8a3baa41656a8"
+      "revision": "1d112fe76ad8d40e561bde47e2e42cf9f32b3d37",
+      "inputDigest": "sha256:74365b48e587188e9ec9163ee8ce25887384ee5fc40171ed9b9e460c336404ec"
     },
     "chartjs": {
       "kind": "package",
