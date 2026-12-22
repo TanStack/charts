@@ -1521,7 +1521,7 @@ const entries = [
     'Horizontal brush + DOM host',
     'benchmarks/entries/charts-brush-x.ts',
     'TanStack DOM host',
-    20_700 / 1024,
+    20_699 / 1024,
     {
       rendererBoundary: 'svg',
       inputBoundary: {
@@ -1557,7 +1557,7 @@ const entries = [
     'Horizontal zoom + DOM host',
     'benchmarks/entries/charts-zoom-x.ts',
     'TanStack DOM host',
-    21_144 / 1024,
+    21_135 / 1024,
     {
       rendererBoundary: 'svg',
       inputBoundary: {
