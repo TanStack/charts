@@ -4,6 +4,7 @@ import type {
   TransformValue,
 } from './transform'
 import {
+  isFiniteNumber,
   materializeGroups,
   toArray,
   transformValues,
@@ -95,8 +96,4 @@ function resolveDenominator(values: readonly number[], basis: NormalizeBasis) {
   if (basis === 'extent') return Math.max(...values) - Math.min(...values)
   if (basis === 'first') return values[0] ?? 0
   return values.at(-1) ?? 0
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
 }
