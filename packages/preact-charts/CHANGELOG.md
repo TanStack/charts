@@ -1,5 +1,12 @@
 # @tanstack/preact-charts
 
+## 1.6.1
+
+### Patch Changes
+
+- Updated dependencies [[`6b2e8d5`](https://github.com/TanStack/charts/commit/6b2e8d566dcae7e582ef833a0b35ab85da85a842)]:
+  - @tanstack/charts@1.6.1
+
 ## 1.6.0
 
 ### Patch Changes
