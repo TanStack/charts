@@ -356,6 +356,7 @@ Each entry records:
 | F-317 | Time-ranged bars cannot inset only their lane edges            | API                   | monitoring |
 | F-318 | HTML tooltip visibility had no delay lifecycle                 | API                   | resolved   |
 | F-319 | Dense point charts had no shipped spatial index                | API                   | monitoring |
+| F-320 | Vue renderer refs remounted the chart on update                 | API                   | resolved   |
 
 ## Findings
 
@@ -9489,3 +9490,18 @@ Each entry records:
 - Friction: the large-data guide asked for a `spatialIndex`; core had none.
 - Decision: ship opt-in `gridSpatialIndex`, equal to the linear scan.
 - Verification: seeded tests compare it with `nearestPoint`.
+
+
+### F-320 - Vue renderer refs remounted the chart on update
+
+- Status: resolved
+- Severity: medium
+- Owner: API
+- Observed in: the Vue renderer prop review on PR #296.
+- Friction: passing a motion renderer from a Vue ref replaced the SVG on an
+  ordinary label update because the host compared the proxy with the renderer
+  returned by the surface.
+- Decision: unwrap the supplied renderer at the Vue adapter boundary so normal
+  updates reuse the surface and a deliberate renderer swap still replaces it.
+- Verification: the focused test failed on SVG identity before the change and
+  passes after it. It also verifies the label update and renderer replacement.

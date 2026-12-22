@@ -175,23 +175,39 @@ describe('Vue adapter', () => {
     }
   })
 
-  it('animates with motion()', async () => {
+  it('keeps a reactive motion renderer mounted through chart updates', async () => {
     const target = document.createElement('div')
+    const renderer = ref(motion())
+    const label = ref('Revenue')
     const app = createSSRApp({
       render: () =>
         h(Chart, {
           definition,
           width: 480,
           height: 260,
-          ariaLabel: 'Revenue',
-          renderer: motion(),
+          ariaLabel: label.value,
+          renderer: renderer.value,
         }),
     })
 
     app.mount(target)
-    await nextTick()
-    expect(target.querySelector('svg')).not.toBeNull()
-    app.unmount()
+    try {
+      await nextTick()
+      const svg = target.querySelector('svg')
+      expect(svg).not.toBeNull()
+
+      label.value = 'Updated revenue'
+      await nextTick()
+      expect(target.querySelector('svg')).toBe(svg)
+      expect(svg?.getAttribute('aria-label')).toBe('Updated revenue')
+
+      renderer.value = motion()
+      await nextTick()
+      expect(target.querySelector('svg')).not.toBeNull()
+      expect(target.querySelector('svg')).not.toBe(svg)
+    } finally {
+      app.unmount()
+    }
     expect(target.childElementCount).toBe(0)
   })
 

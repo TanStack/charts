@@ -41,6 +41,10 @@ In templates, camel-cased props may use kebab case: `aria-label`,
 `onFocusChange`. Listener syntax such as `@focus-change="handleFocus"` supplies
 the callback prop. The component does not forward unrelated attributes.
 
+A supplied renderer also controls the server markup. The default SVG renderer
+outputs the full chart on the server. A Canvas renderer may output only its
+canvas element until the client draws it.
+
 ## Tooltip body slot
 
 The optional `#tooltipBody` scoped slot receives `points`, `content`,

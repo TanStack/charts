@@ -10,6 +10,7 @@ import {
   ref,
   shallowRef,
   ssrContextKey,
+  toRaw,
   useId,
 } from 'vue'
 import type { VNode, VNodeChild } from 'vue'
@@ -221,7 +222,7 @@ function toHostOptions<
   return {
     ...options,
     idPrefix,
-    renderer: renderer ?? resolveRenderer(renderSvg ?? renderChartSvg),
+    renderer: toRaw(renderer) ?? resolveRenderer(renderSvg ?? renderChartSvg),
     onRender: adaptOnRender(onRender),
     onTooltipBodyChange,
   }
