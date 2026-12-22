@@ -250,10 +250,10 @@ const callbackInventory = {
     ],
     [
       '@tanstack/charts:src/polar-labels.ts:RadialLabelsOptions',
-      'fill priority stroke text',
+      'priority stroke',
     ],
     [
-      '@tanstack/charts:src/polar-types-internal.ts:RadialPathOptions',
+      '@tanstack/charts:src/polar.ts:RadialPathOptions',
       'angle color key radius z',
     ],
     [
