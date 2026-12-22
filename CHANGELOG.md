@@ -1,5 +1,83 @@
 # Changelog
 
+## 1.6.0
+
+### @tanstack/charts
+
+#### Minor Changes
+
+- [#165](https://github.com/TanStack/charts/pull/165) [`58f2ac9`](https://github.com/TanStack/charts/commit/58f2ac902397cafd09452f58e3d11793ec4b23ac) - Add `gridSpatialIndex` at `@tanstack/charts/spatial/grid-index`, an opt-in `spatialIndex` factory for dense point charts. It returns exactly the point a linear anchor scan returns, including the earliest-point tie and the `maxDistance` limit, and finds the nearest point center rather than testing mark shapes. Charts that do not import it do not grow.
+
+### @tanstack/react-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`58f2ac9`](https://github.com/TanStack/charts/commit/58f2ac902397cafd09452f58e3d11793ec4b23ac)]:
+  - @tanstack/charts@1.6.0
+
+### @tanstack/react-native-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`58f2ac9`](https://github.com/TanStack/charts/commit/58f2ac902397cafd09452f58e3d11793ec4b23ac)]:
+  - @tanstack/charts@1.6.0
+
+### @tanstack/octane-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`58f2ac9`](https://github.com/TanStack/charts/commit/58f2ac902397cafd09452f58e3d11793ec4b23ac)]:
+  - @tanstack/charts@1.6.0
+
+### @tanstack/preact-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`58f2ac9`](https://github.com/TanStack/charts/commit/58f2ac902397cafd09452f58e3d11793ec4b23ac)]:
+  - @tanstack/charts@1.6.0
+
+### @tanstack/vue-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`58f2ac9`](https://github.com/TanStack/charts/commit/58f2ac902397cafd09452f58e3d11793ec4b23ac)]:
+  - @tanstack/charts@1.6.0
+
+### @tanstack/solid-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`58f2ac9`](https://github.com/TanStack/charts/commit/58f2ac902397cafd09452f58e3d11793ec4b23ac)]:
+  - @tanstack/charts@1.6.0
+
+### @tanstack/svelte-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`58f2ac9`](https://github.com/TanStack/charts/commit/58f2ac902397cafd09452f58e3d11793ec4b23ac)]:
+  - @tanstack/charts@1.6.0
+
+### @tanstack/angular-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`58f2ac9`](https://github.com/TanStack/charts/commit/58f2ac902397cafd09452f58e3d11793ec4b23ac)]:
+  - @tanstack/charts@1.6.0
+
+### @tanstack/lit-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`58f2ac9`](https://github.com/TanStack/charts/commit/58f2ac902397cafd09452f58e3d11793ec4b23ac)]:
+  - @tanstack/charts@1.6.0
+
+### @tanstack/alpine-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`58f2ac9`](https://github.com/TanStack/charts/commit/58f2ac902397cafd09452f58e3d11793ec4b23ac)]:
+  - @tanstack/charts@1.6.0
+
 ## 1.5.1
 
 ### @tanstack/charts
