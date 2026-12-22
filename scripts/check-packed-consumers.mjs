@@ -62,7 +62,12 @@ const buildWorkspace = resolve(temporaryRoot, 'build')
 const tarballDirectory = artifactDirectory ?? resolve(temporaryRoot, 'tarballs')
 const fixtureDirectory = resolve(temporaryRoot, 'consumer')
 const react18FixtureDirectory = resolve(temporaryRoot, 'react-18-consumer')
-const react18CompatibilityPackage = resolve(root, 'packages', 'react-18-compat')
+const react18CompatibilityManifest = JSON.parse(
+  await readFile(
+    resolve(root, 'packages', 'react-18-compat', 'package.json'),
+    'utf8',
+  ),
+)
 const webReactPeerRange = '^18.0.0 || ^19.0.0'
 
 const webPackages = [
@@ -669,10 +674,10 @@ async function verifyReact18PackedConsumer(tarballs) {
     ...coreDependencies,
     '@tanstack/charts': coreTarball,
     '@tanstack/react-charts': reactTarball,
-    '@types/react': installedReact18Dependency('@types/react'),
-    '@types/react-dom': installedReact18Dependency('@types/react-dom'),
-    react: installedReact18Dependency('react'),
-    'react-dom': installedReact18Dependency('react-dom'),
+    '@types/react': react18FixtureVersion('@types/react'),
+    '@types/react-dom': react18FixtureVersion('@types/react-dom'),
+    react: react18FixtureVersion('react'),
+    'react-dom': react18FixtureVersion('react-dom'),
   }
 
   await mkdir(react18FixtureDirectory, { recursive: true })
@@ -703,13 +708,19 @@ async function verifyReact18PackedConsumer(tarballs) {
       )
       .join('\n')}\n`,
   )
+  // pnpm checks peers against registry versions, so this fixture uses the
+  // pinned React versions and may fetch metadata on a cold cache.
   await run(
     'pnpm',
-    ['install', '--offline', '--ignore-scripts', '--frozen-lockfile=false'],
+    [
+      'install',
+      '--prefer-offline',
+      '--ignore-scripts',
+      '--frozen-lockfile=false',
+    ],
     react18FixtureDirectory,
     {
       CI: 'true',
-      npm_config_offline: 'true',
     },
   )
 
@@ -845,12 +856,12 @@ function installedPackageDependency(directory, name) {
   )}`
 }
 
-function installedReact18Dependency(name) {
-  return `link:${resolve(
-    react18CompatibilityPackage,
-    'node_modules',
-    ...name.split('/'),
-  )}`
+function react18FixtureVersion(name) {
+  const version =
+    react18CompatibilityManifest.dependencies[name] ??
+    react18CompatibilityManifest.devDependencies[name]
+  assert.ok(version, `Missing React 18 fixture dependency: ${name}`)
+  return version
 }
 
 function publishedSpecifiers(packageInfo) {
@@ -3953,6 +3964,10 @@ async function verifyProductionBundles() {
       '/@tanstack/charts/dist/transform-rolling-window.js',
     ],
     spatialHexbin: ['/@tanstack/charts/dist/spatial-hexbin.js'],
+    spatialGridIndex: [
+      '/@tanstack/charts/dist/spatial-grid-index.js',
+      '/@tanstack/charts/dist/spatial-grid-index-internal.js',
+    ],
     spatialDensity: ['/@tanstack/charts/dist/spatial-density.js'],
     spatialContour: [
       '/@tanstack/charts/dist/spatial-contour.js',
@@ -4029,6 +4044,7 @@ async function verifyProductionBundles() {
           'spatialGrouping',
           'd3Contour',
           'spatialDelaunay',
+          'spatialGridIndex',
           'spatialVoronoi',
           'd3Delaunay',
           'polarPie',
@@ -4053,6 +4069,7 @@ async function verifyProductionBundles() {
           'spatialContour',
           'spatialGrouping',
           'spatialDelaunay',
+          'spatialGridIndex',
           'spatialVoronoi',
           'd3Delaunay',
           'transformFold',

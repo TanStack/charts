@@ -1,5 +1,12 @@
 # @tanstack/svelte-charts
 
+## 1.5.1
+
+### Patch Changes
+
+- Updated dependencies [[`927e054`](https://github.com/TanStack/charts/commit/927e0542ef638b9ae2345d5f51f6351ce69a697b)]:
+  - @tanstack/charts@1.5.1
+
 ## 1.5.0
 
 ### Patch Changes
