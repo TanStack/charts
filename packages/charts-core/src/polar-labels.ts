@@ -17,16 +17,11 @@ import { layoutRadialLabels } from './polar-label-layout-internal'
 import { createPolarMark } from './polar-mark-internal'
 import { valueKey } from './scales'
 import { toArray } from './transform-internal'
-import type { PolarMark } from './polar'
+import type { PolarMark, radialText, RadialTextOptions } from './polar'
 import type {
   InitializedPolarMark,
   PolarResolvedScale,
 } from './polar-mark-internal'
-import type {
-  InferredPolarChannelOutput,
-  InferredPolarScaleId,
-  RadialPathOptions,
-} from './polar-types-internal'
 import type {
   Channel,
   ChartPoint,
@@ -38,16 +33,15 @@ import type {
 // Connector and text spacing in pixels.
 const radialLabelSpacing = { offset: 16, elbow: 12, padding: 4 }
 
-export interface RadialLabelsOptions<TDatum> extends RadialPathOptions<TDatum> {
-  text?: Channel<TDatum, string | number | null | undefined>
+export interface RadialLabelsOptions<TDatum> extends Omit<
+  RadialTextOptions<TDatum>,
+  'anchor' | 'baseline' | 'dx' | 'dy' | 'radiusOffset' | 'rotate' | 'states'
+> {
   /**
    * Labels with lower priority hide first when labels do not fit. Defaults to
    * datum `value`, so `pie()` rows keep their largest slices.
    */
   priority?: Channel<TDatum, number | null | undefined>
-  fill?: VisualChannel<TDatum, string>
-  fontSize?: number
-  fontWeight?: number
   opacity?: number
   /** Hides a label that would move more pixels than this from its slice. */
   maxShift?: number
@@ -97,12 +91,8 @@ export function radialLabels<
         TRadiusScaleId
       >
     | undefined,
-): PolarMark<
-  TDatum,
-  InferredPolarChannelOutput<TDatum, TAngle>,
-  InferredPolarChannelOutput<TDatum, TRadius>,
-  InferredPolarScaleId<TAngleScaleId, 'angle'>,
-  InferredPolarScaleId<TRadiusScaleId, 'radius'>
+): ReturnType<
+  typeof radialText<TDatum, TAngle, TRadius, TAngleScaleId, TRadiusScaleId>
 >
 export function radialLabels<TDatum>(
   source: Iterable<TDatum>,
