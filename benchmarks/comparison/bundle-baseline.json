@@ -2,7 +2,7 @@
   "schemaVersion": 4,
   "generatedAt": "2026-12-19T03:40:46.765Z",
   "packageVersions": {
-    "tanstack": "1.5.1",
+    "tanstack": "1.6.0",
     "chartjs": "4.5.1",
     "echarts": "6.1.0",
     "recharts": "3.10.1",
