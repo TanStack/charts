@@ -1,5 +1,11 @@
 # @tanstack/charts
 
+## 1.6.0
+
+### Minor Changes
+
+- [#165](https://github.com/TanStack/charts/pull/165) [`58f2ac9`](https://github.com/TanStack/charts/commit/58f2ac902397cafd09452f58e3d11793ec4b23ac) - Add `gridSpatialIndex` at `@tanstack/charts/spatial/grid-index`, an opt-in `spatialIndex` factory for dense point charts. It returns exactly the point a linear anchor scan returns, including the earliest-point tie and the `maxDistance` limit, and finds the nearest point center rather than testing mark shapes. Charts that do not import it do not grow.
+
 ## 1.5.1
 
 ### Patch Changes

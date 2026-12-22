@@ -355,6 +355,7 @@ Each entry records:
 | F-316 | Keyboard focus cannot follow a dependency                      | API                   | monitoring |
 | F-317 | Time-ranged bars cannot inset only their lane edges            | API                   | monitoring |
 | F-318 | HTML tooltip visibility had no delay lifecycle                 | API                   | resolved   |
+| F-319 | Dense point charts had no shipped spatial index                | API                   | monitoring |
 
 ## Findings
 
@@ -9479,3 +9480,12 @@ Each entry records:
   and destruction. All 146 bundle policies pass with the approved Stats gzip
   ceilings of 59.140 and 60.236 decimal kB. Numeric comparison records and the
   other budgets are unchanged.
+
+### F-319 - Dense point charts had no shipped spatial index
+
+- Status: monitoring
+- Severity: medium
+- Owner: API
+- Friction: the large-data guide asked for a `spatialIndex`; core had none.
+- Decision: ship opt-in `gridSpatialIndex`, equal to the linear scan.
+- Verification: seeded tests compare it with `nearestPoint`.
