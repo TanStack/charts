@@ -313,7 +313,10 @@ function createZoomXControl({
       updatePresentation()
     },
     contains(target) {
-      return gestureActive || Boolean(target && root.contains(target as Node))
+      return (
+        (!!control?.hover && gestureActive) ||
+        root.contains(target as Node | null)
+      )
     },
     passesHover() {
       return Boolean(control?.hover && !gestureActive)

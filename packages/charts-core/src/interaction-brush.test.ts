@@ -604,6 +604,11 @@ describe('brushX', () => {
     expected: BrushXChange<number>['type'][]
   }>([
     {
+      when: 'press',
+      change: { width: 640 },
+      expected: ['preview', 'preview', 'commit'],
+    },
+    {
       when: 'first preview',
       change: { height: 300 },
       expected: ['preview', 'preview', 'commit'],
@@ -720,6 +725,39 @@ describe('brushX', () => {
       container.remove()
     },
   )
+
+  it('leaves moves outside a capturing brush to the chart during a drag', () => {
+    const onFocusChange = vi.fn()
+    const container = document.createElement('div')
+    document.body.append(container)
+    const host = mountChart(container, {
+      definition: definition(range(dates[0], dates[1]), () => {}),
+      width: 480,
+      height: 240,
+      ariaLabel: 'Capturing drag',
+      onFocusChange,
+    })
+    const surface = container.querySelector('svg.ts-chart')!
+    mockBounds(surface, 480, 240)
+    const last = host.getScene().points.at(-1)!
+
+    const press = new MouseEvent('mousedown', {
+      bubbles: true,
+      clientX: last.x,
+      clientY: last.y,
+    })
+    Object.defineProperty(press, 'view', { value: window })
+    container
+      .querySelector('[data-chart-brush="window"] .overlay')!
+      .dispatchEvent(press)
+    surface.dispatchEvent(pointerMove(last.x, last.y))
+    expect(onFocusChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ key: last.key }),
+    )
+
+    host.destroy()
+    container.remove()
+  })
 
   it('tells format which handle it is labeling', () => {
     const container = document.createElement('div')

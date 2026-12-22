@@ -288,7 +288,7 @@ function createBrushXControl({
   let activeInput: 'mouse' | 'touch' | undefined
   let activeView: (Window & typeof globalThis) | undefined
   let cancelledTouchRange: BrushRange<ChartValue> | undefined
-  let overlay: Element | null = null
+  let overlay: Element | null | undefined
   const brush = createD3BrushX<unknown>()
     .touchable(true)
     .on('start.chart-brush-x', handleStart)
@@ -360,11 +360,17 @@ function createBrushXControl({
       moveTo(next.range)
     },
     contains(eventTarget) {
-      return active || root.contains(eventTarget as Node | null)
+      return (
+        (!!control?.hover && active) ||
+        root.contains(eventTarget as Node | null)
+      )
     },
     passesHover(eventTarget) {
-      if (active || !control?.hover) return false
-      return eventTarget === root || eventTarget === overlay
+      return (
+        !!control?.hover &&
+        !active &&
+        (eventTarget === root || eventTarget === overlay)
+      )
     },
     destroy() {
       if (active) {
