@@ -1,5 +1,83 @@
 # Changelog
 
+## 1.6.1
+
+### @tanstack/charts
+
+#### Patch Changes
+
+- [#290](https://github.com/TanStack/charts/pull/290) [`6b2e8d5`](https://github.com/TanStack/charts/commit/6b2e8d566dcae7e582ef833a0b35ab85da85a842) - Reuse running aggregates and build history on first access when all cumulative reducers are built-in strings. Avoid intermediate value arrays in rolling reductions.
+
+### @tanstack/react-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`6b2e8d5`](https://github.com/TanStack/charts/commit/6b2e8d566dcae7e582ef833a0b35ab85da85a842)]:
+  - @tanstack/charts@1.6.1
+
+### @tanstack/react-native-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`6b2e8d5`](https://github.com/TanStack/charts/commit/6b2e8d566dcae7e582ef833a0b35ab85da85a842)]:
+  - @tanstack/charts@1.6.1
+
+### @tanstack/octane-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`6b2e8d5`](https://github.com/TanStack/charts/commit/6b2e8d566dcae7e582ef833a0b35ab85da85a842)]:
+  - @tanstack/charts@1.6.1
+
+### @tanstack/preact-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`6b2e8d5`](https://github.com/TanStack/charts/commit/6b2e8d566dcae7e582ef833a0b35ab85da85a842)]:
+  - @tanstack/charts@1.6.1
+
+### @tanstack/vue-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`6b2e8d5`](https://github.com/TanStack/charts/commit/6b2e8d566dcae7e582ef833a0b35ab85da85a842)]:
+  - @tanstack/charts@1.6.1
+
+### @tanstack/solid-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`6b2e8d5`](https://github.com/TanStack/charts/commit/6b2e8d566dcae7e582ef833a0b35ab85da85a842)]:
+  - @tanstack/charts@1.6.1
+
+### @tanstack/svelte-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`6b2e8d5`](https://github.com/TanStack/charts/commit/6b2e8d566dcae7e582ef833a0b35ab85da85a842)]:
+  - @tanstack/charts@1.6.1
+
+### @tanstack/angular-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`6b2e8d5`](https://github.com/TanStack/charts/commit/6b2e8d566dcae7e582ef833a0b35ab85da85a842)]:
+  - @tanstack/charts@1.6.1
+
+### @tanstack/lit-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`6b2e8d5`](https://github.com/TanStack/charts/commit/6b2e8d566dcae7e582ef833a0b35ab85da85a842)]:
+  - @tanstack/charts@1.6.1
+
+### @tanstack/alpine-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`6b2e8d5`](https://github.com/TanStack/charts/commit/6b2e8d566dcae7e582ef833a0b35ab85da85a842)]:
+  - @tanstack/charts@1.6.1
+
 ## 1.6.0
 
 ### @tanstack/charts
