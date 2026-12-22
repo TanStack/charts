@@ -82,24 +82,24 @@ export function layoutRadialLabels(
       (side === 'left' ? -options.left : options.right) -
       options.elbow -
       options.padding
-    const first = options.top + options.lineHeight / 2
-    const last = options.bottom - options.lineHeight / 2
-    // A label that cannot meet maxShift even alone must not widen the column.
-    const reachable = (index: number) => {
-      const y = ideal(index)
-      return (
-        first <= last &&
-        Math.abs(Math.min(Math.max(y, first), last) - y) <= options.maxShift
+    const place = (indexes: readonly number[]) =>
+      placeSide(
+        [...indexes].sort((a, b) => ideal(a) - ideal(b) || a - b),
+        ideal,
+        labels,
+        options,
       )
-    }
-    const candidates = fitColumn(
-      sides[side].filter(reachable),
-      elbowX,
-      room,
+    const positions = restoreHidden(
+      place(fitColumn(sides[side], elbowX, room, labels)),
+      sides[side],
+      (indexes) =>
+        Math.max(...indexes.map(elbowX)) +
+          Math.max(...indexes.map((index) => labels[index]!.width)) <=
+        room,
+      place,
       labels,
+      Math.floor((options.bottom - options.top) / options.lineHeight),
     )
-    const ordered = [...candidates].sort((a, b) => ideal(a) - ideal(b) || a - b)
-    const positions = placeSide(ordered, ideal, labels, options)
     const column = columnFor([...positions.keys()])
     const direction = side === 'left' ? -1 : 1
     for (const [index, y] of positions) {
@@ -155,6 +155,33 @@ function fitColumn(
     )
   }
   return fitting.filter((index) => !hidden.has(index))
+}
+
+/**
+ * Adds hidden labels back, highest priority first, while every label still
+ * fits. A label can hide another one before a later limit hides it too.
+ */
+function restoreHidden(
+  placed: Map<number, number>,
+  indexes: readonly number[],
+  fitsWidth: (indexes: readonly number[]) => boolean,
+  place: (indexes: readonly number[]) => Map<number, number>,
+  labels: readonly RadialLabelInput[],
+  capacity: number,
+): Map<number, number> {
+  let positions = placed
+  if (positions.size >= capacity) return positions
+  const hidden = indexes
+    .filter((index) => !placed.has(index))
+    .sort((a, b) => labels[b]!.priority - labels[a]!.priority || a - b)
+  for (const index of hidden) {
+    if (positions.size >= capacity) break
+    const next = [...positions.keys(), index]
+    if (!fitsWidth(next)) continue
+    const candidate = place(next)
+    if (candidate.size === next.length) positions = candidate
+  }
+  return positions
 }
 
 function placeSide(

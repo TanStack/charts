@@ -351,4 +351,51 @@ describe('layoutRadialLabels', () => {
       y: expect.closeTo(0, 8),
     })
   })
+
+  it('restores a label hidden by one that maxShift hides later', () => {
+    const placements = layoutRadialLabels(
+      [
+        label(90, { priority: 1 }),
+        label(0, { priority: 2, width: 60 }),
+        label(0, { priority: 3 }),
+      ],
+      { ...options, top: -130, bottom: 130, right: 180, maxShift: 8 },
+    )
+
+    expect(placements.map((placement) => placement.visible)).toEqual([
+      true,
+      false,
+      true,
+    ])
+  })
+
+  it('never hides a label that still fits beside the visible ones', () => {
+    const lineHeight = 16
+    const limits = { top: -90, bottom: 90, left: -190, right: 190 }
+    let seed = 1
+    const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647
+
+    for (let run = 0; run < 200; run += 1) {
+      const maxShift = run % 2 ? 12 : Infinity
+      const layoutOptions = { ...options, ...limits, lineHeight, maxShift }
+      const labels = Array.from({ length: 12 }, () =>
+        label(random() * 360, {
+          priority: Math.floor(random() * 4),
+          width: 20 + random() * 60,
+        }),
+      )
+      const placements = layoutRadialLabels(labels, layoutOptions)
+      const shown = visible(placements).map(({ index }) => index)
+
+      placements.forEach((placement, index) => {
+        if (placement.visible) return
+        const subset = [...shown, index].sort((a, b) => a - b)
+        const retry = layoutRadialLabels(
+          subset.map((item) => labels[item]!),
+          layoutOptions,
+        )
+        expect(retry.every((item) => item.visible)).toBe(false)
+      })
+    }
+  })
 })
