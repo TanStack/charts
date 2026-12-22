@@ -128,10 +128,51 @@ describe('Vue adapter', () => {
 
     app.mount(target)
     await nextTick()
-    expect(renderer.prerender).toHaveBeenCalled()
+    // A client-only mount starts empty so the renderer can play its entrance.
+    expect(renderer.prerender).not.toHaveBeenCalled()
     expect(renderer.mount).toHaveBeenCalledTimes(1)
     expect(target.querySelector('svg')).not.toBeNull()
     app.unmount()
+  })
+
+  it('server-renders and hydrates a supplied renderer in place', async () => {
+    const svgRenderer = createSvgChartRenderer(renderChartSvg)
+    const renderer: ChartRenderer<any, any, any> = {
+      id: 'spy',
+      prerender: vi.fn(svgRenderer.prerender),
+      mount: vi.fn(svgRenderer.mount),
+    }
+    const component = {
+      render: () =>
+        h(Chart, {
+          definition,
+          width: 480,
+          height: 260,
+          ariaLabel: 'Revenue',
+          renderer,
+        }),
+    }
+    const target = document.createElement('div')
+    document.body.append(target)
+    target.innerHTML = await renderToString(createSSRApp(component))
+    expect(renderer.prerender).toHaveBeenCalledTimes(1)
+    const serverSvg = target.querySelector('svg')
+    expect(serverSvg).not.toBeNull()
+    const app = createSSRApp(component)
+    const warnings = vi.fn()
+    app.config.warnHandler = warnings
+    try {
+      app.mount(target)
+      await nextTick()
+      // Hydration keeps the server markup without rendering it again.
+      expect(renderer.prerender).toHaveBeenCalledTimes(1)
+      expect(renderer.mount).toHaveBeenCalledTimes(1)
+      expect(target.querySelector('svg')).toBe(serverSvg)
+      expect(warnings).not.toHaveBeenCalled()
+    } finally {
+      app.unmount()
+      target.remove()
+    }
   })
 
   it('animates with motion()', async () => {
