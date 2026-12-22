@@ -1,5 +1,12 @@
 # @tanstack/octane-charts
 
+## 1.6.0
+
+### Patch Changes
+
+- Updated dependencies [[`58f2ac9`](https://github.com/TanStack/charts/commit/58f2ac902397cafd09452f58e3d11793ec4b23ac)]:
+  - @tanstack/charts@1.6.0
+
 ## 1.5.1
 
 ### Patch Changes

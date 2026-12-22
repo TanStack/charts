@@ -122,7 +122,7 @@ async function publishArtifact(artifact) {
 
 async function waitForRegistryPackage(artifact, releaseVersion) {
   let lastResult = null
-  for (let attempt = 0; attempt < 60; attempt += 1) {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
     lastResult = await readRegistryPackage(artifact.name, releaseVersion)
     if (
       lastResult?.dist?.integrity === artifact.integrity &&
@@ -133,7 +133,7 @@ async function waitForRegistryPackage(artifact, releaseVersion) {
     await new Promise((resolvePromise) => setTimeout(resolvePromise, 2_000))
   }
   assert.fail(
-    `${artifact.name}@${releaseVersion} registry metadata did not stabilize after 120 seconds ` +
+    `${artifact.name}@${releaseVersion} registry metadata did not stabilize after 240 seconds ` +
       `(integrity: ${lastResult?.dist?.integrity ?? 'missing'}; provenance: ${hasAttestations(lastResult) ? 'present' : 'missing'})`,
   )
 }

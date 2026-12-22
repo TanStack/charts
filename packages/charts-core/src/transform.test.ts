@@ -12,6 +12,7 @@ import type { StackRowsYOptions } from './transform-stack'
 import { rollingWindow } from './transform-rolling-window'
 import type { RollingWindowOptions } from './transform-rolling-window'
 import { cumulative } from './transform-cumulative'
+import type { TransformReduceContext } from './transform-reduce'
 import { rank } from './transform-rank'
 import {
   deviation,
@@ -349,19 +350,26 @@ describe('data transforms', () => {
     const totals = cumulative(shuffled, {
       by: 'group',
       orderBy: 'id',
-      outputs: { running: { value: 'value', reduce: 'sum' } },
+      outputs: {
+        running: { value: 'value', reduce: 'sum' },
+        history: { reduce: ({ indexes }) => indexes },
+      },
     })
     const ranked = rank(rows, { by: 'group', value: 'value', ties: 'dense' })
     expect(rolling.map(({ id, change }) => [id, change])).toEqual([
       ['a1', 2],
       ['b1', 2],
     ])
-    expect(totals.map(({ id, running }) => [id, running])).toEqual([
-      ['a0', 1],
-      ['a1', 4],
-      ['b0', 2],
-      ['b1', 6],
+    expect(
+      totals.map(({ id, running, history }) => [id, running, history]),
+    ).toEqual([
+      ['a0', 1, [1]],
+      ['a1', 4, [1, 0]],
+      ['b0', 2, [3]],
+      ['b1', 6, [3, 2]],
     ])
+    expectTypeOf(totals[0].history).toEqualTypeOf<readonly number[]>()
+    for (const row of totals) expect(row.history).toBe(row.sourceIndexes)
     expect(ranked.map(({ rank }) => rank)).toEqual([2, 1, 2, 1])
     expect(
       quantile<Row>(0.5)({
@@ -445,5 +453,160 @@ describe('data transforms', () => {
         { x: 'category', y: 'value', z: 'group' },
       ).map(({ y1, y2 }) => [y1, y2]),
     ).toEqual([[0, 1]])
+  })
+})
+
+describe('rolling and cumulative reducers', () => {
+  const outputs = {
+    total: { value: 'v', reduce: 'sum' },
+    average: { value: 'v', reduce: 'mean' },
+    low: { value: 'v', reduce: 'min' },
+    high: { value: 'v', reduce: 'max' },
+    n: { reduce: 'count' },
+  } as const
+
+  it('skips missing rows in counts and custom reducer data', () => {
+    const data = [{ v: 1 }]
+    data[2] = { v: 3 }
+    const outputs = {
+      count: { reduce: 'count' },
+      context: {
+        value: 'v',
+        reduce: (context: TransformReduceContext<{ v: number }>) => context,
+      },
+    } as const
+    const counts = cumulative(data, { outputs: { count: outputs.count } })
+    expect(counts.map((row) => row.count)).toEqual([1, 1, 2])
+    for (const rows of [
+      rollingWindow(data, { size: 3, outputs }),
+      cumulative(data, { outputs }),
+    ]) {
+      expect(rows.map((row) => row.count)).toEqual([1, 1, 2])
+      expect(rows[2]!.context.data).toEqual([data[0], data[2]])
+      expect(rows[2]!.context.values).toEqual([1, 3])
+      for (const row of rows)
+        expect(row.context.indexes).toBe(row.sourceIndexes)
+    }
+  })
+
+  it('rereads rows replaced by a cumulative reducer for later prefixes', () => {
+    const original = { v: 1 }
+    const replacement = { v: 3 }
+    const input = [original, { v: 2 }]
+    const [first, second] = cumulative(input, {
+      outputs: {
+        total: { value: 'v', reduce: 'sum' },
+        seen: {
+          reduce: ({ data }) => {
+            if (data.length === 1) input[0] = replacement
+            return data
+          },
+        },
+      },
+    })
+    expect(first.source[0]).toBe(original)
+    expect(second.source[0]).toBe(replacement)
+    expect(second.seen).toEqual(second.source)
+    expect(second.total).toBe(3)
+  })
+
+  it('skips rows deleted by a cumulative reducer in later counts', () => {
+    const input = [{ v: 1 }, { v: 2 }]
+    const [first, second] = cumulative(input, {
+      outputs: {
+        count: { reduce: 'count' },
+        seen: {
+          reduce: ({ data, indexes }) => {
+            if (indexes.length === 1) delete input[0]
+            return data
+          },
+        },
+      },
+    })
+    expect(first.count).toBe(1)
+    expect(second.count).toBe(1)
+    expect(second.seen).toEqual([input[1]])
+    expect(second.source).toEqual([undefined, input[1]])
+    expect(second.sourceIndexes).toEqual([0, 1])
+  })
+
+  it('orders dates by timestamp even when valueOf is overridden', () => {
+    class ReverseDate extends Date {
+      override valueOf() {
+        return -this.getTime()
+      }
+    }
+    const data = [{ at: new ReverseDate(2) }, { at: new ReverseDate(1) }]
+    const rows = cumulative(data, { orderBy: 'at', outputs: {} })
+    expect(rows[1]!.sourceIndexes).toEqual([1, 0])
+  })
+
+  it('retains the original rows and caches each cumulative history', () => {
+    const data = [{ v: 1 }, { v: 2 }]
+    const original = [...data]
+    const [first, last] = cumulative(data, { outputs })
+    data.reverse()
+    data[1] = { v: 3 }
+    expect(first.source[0]).toBe(original[0])
+    expect(last.source).toEqual(original)
+    expect(last.source).toBe(last.source)
+    expect(last.sourceIndexes).toBe(last.sourceIndexes)
+  })
+
+  it.each([
+    ['start', 0],
+    ['middle', 1],
+    ['end', 3],
+  ] as const)('anchors even windows at the %s', (anchor, position) => {
+    const data = [1, 2, 3, 4].map((v) => ({ v }))
+    const options = { size: 4, anchor, outputs }
+    const windows = rollingWindow(data, options)
+    expect(windows[position].sourceIndexes).toEqual([0, 1, 2, 3])
+    expect(rollingWindow(data, { ...options, partial: false })).toEqual([
+      windows[position],
+    ])
+  })
+
+  it('requires a full window within each group when partial is false', () => {
+    const data = [
+      { g: 'a', v: 1 },
+      { g: 'b', v: 2 },
+      { g: 'a', v: 3 },
+    ]
+    const result = rollingWindow(data, {
+      by: 'g',
+      size: 2,
+      partial: false,
+      outputs,
+    })
+    expect(result.map((row) => row.sourceIndexes)).toEqual([[0, 2]])
+  })
+
+  it('keeps empty windows when a positive size rounds down to zero', () => {
+    const rows = rollingWindow([{ v: 1 }], {
+      size: 0.5,
+      partial: false,
+      outputs,
+    })
+    expect(rows.map((row) => row.sourceIndexes)).toEqual([[]])
+  })
+
+  it('reduces finite values left to right, including after overflow', () => {
+    const invalid = [null, NaN, Infinity, -Infinity]
+    const cancellation = [-0, 0, 1, 1e16, -1e16, 4]
+    const overflow = [8e307, 8e307, 8e307, 1, 2, 3]
+    const data = [...invalid, ...cancellation, ...overflow].map((v) => ({ v }))
+    const windows = rollingWindow(data, { size: 3, outputs })
+    for (const row of [...windows, ...cumulative(data, { outputs })]) {
+      const finite = row.source
+        .map((d) => d.v)
+        .filter((v): v is number => Number.isFinite(v))
+      const sum = finite.reduce((a, b) => a + b, 0)
+      expect(row.total).toBe(sum)
+      expect(row.average).toBe(sum / finite.length)
+      expect(row.low).toBe(finite.length ? Math.min(...finite) : NaN)
+      expect(row.high).toBe(finite.length ? Math.max(...finite) : NaN)
+      expect(row.n).toBe(row.source.length)
+    }
   })
 })
