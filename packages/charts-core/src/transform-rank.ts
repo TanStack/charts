@@ -5,6 +5,7 @@ import type {
   TransformValue,
 } from './transform'
 import {
+  isFiniteNumber,
   materializeGroups,
   toArray,
   transformValues,
@@ -83,8 +84,4 @@ function assertOutputName(name: string, transform: string) {
   if (name === 'source' || name === 'sourceIndexes') {
     throw new TypeError(`${transform}: output name "${name}" is reserved`)
   }
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
 }

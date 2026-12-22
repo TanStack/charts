@@ -1,5 +1,6 @@
 import type { TransformGroupSpec, TransformValue } from './transform'
 import {
+  isFiniteNumber,
   materializeGroups,
   toArray,
   transformValues,
@@ -99,8 +100,4 @@ export function select<
   return [...new Set(selected)]
     .sort((left, right) => left - right)
     .flatMap((index) => (index in data ? [data[index] as TDatum] : []))
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
 }
