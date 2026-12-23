@@ -356,6 +356,7 @@ Each entry records:
 | F-317 | Time-ranged bars cannot inset only their lane edges            | API                   | monitoring |
 | F-318 | HTML tooltip visibility had no delay lifecycle                 | API                   | resolved   |
 | F-319 | Dense point charts had no shipped spatial index                | API                   | monitoring |
+| F-320 | Heatmap keyboard focus moved through one flat list             | API                   | open       |
 
 ## Findings
 
@@ -9489,3 +9490,13 @@ Each entry records:
 - Friction: the large-data guide asked for a `spatialIndex`; core had none.
 - Decision: ship opt-in `gridSpatialIndex`, equal to the linear scan.
 - Verification: seeded tests compare it with `nearestPoint`.
+
+### F-320 - Heatmap keyboard focus moved through one flat list
+
+- Status: open
+- Severity: medium
+- Owner: API
+- Friction: in a capacity heatmap, ArrowDown moved along the row.
+- Decision (draft): optional `step` and opt-in `focusGrid`. Key names and
+  modifiers stay open.
+- Verification: unit tests cover moves, edges, and replaced cells.
