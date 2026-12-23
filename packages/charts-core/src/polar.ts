@@ -42,6 +42,7 @@ import type {
   ChartDotStateStyle,
   ChartLineStateStyle,
   ChartTextStateStyle,
+  ChartTextTypography,
   ChartMotionContext,
   ChartMotionDefinition,
   ChartNumericScale,
@@ -297,7 +298,7 @@ export function polar(
             options,
             chart,
             marks,
-            chartLayout.typography?.direction,
+            chartLayout.typography,
           )
           for (const mark of marks) {
             if (mark.angleScale) {
@@ -2491,7 +2492,7 @@ function resolvePolarLayout(
   options: PolarOptions,
   chart: ChartBounds,
   marks: readonly InitializedPolarMark[],
-  direction: PolarLayoutContext['direction'],
+  typography: ChartTextTypography | undefined,
 ): PolarLayoutContext {
   const startAngle = finite(options.startAngle, 0)
   const endAngle = finite(options.endAngle, tau)
@@ -2508,7 +2509,7 @@ function resolvePolarLayout(
     radius,
     startAngle,
     endAngle,
-    direction,
+    ...typography,
     scales,
   }
 

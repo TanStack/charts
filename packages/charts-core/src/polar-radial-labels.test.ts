@@ -35,6 +35,7 @@ function render(
     maxShift?: number
     rows?: readonly Row[]
   } = {},
+  fontScale?: number,
 ) {
   const { rows = browsers, ...labelOptions } = options
   const slices = pie(rows, { value: 'share' })
@@ -61,7 +62,9 @@ function render(
     scales: { x: null, y: null },
     margin: 0,
   })
-  const scene = createChartRuntime().render(definition, size)
+  const scene = createChartRuntime().render(definition, size, {
+    typography: { fontScale },
+  })
   const nodes = flatten(scene.nodes)
   return {
     scene,
@@ -102,6 +105,32 @@ describe('radialLabels', () => {
         expect(y - ys[index]!).toBeGreaterThanOrEqual(lineHeight - 1e-9)
       })
     }
+  })
+
+  it('reserves space for the host text scale', () => {
+    const size = { width: 360, height: 480 }
+    const scaled = render(size, {}, 2)
+    const centerX = scaled.scene.chart.x + scaled.scene.chart.width / 2
+
+    expect(scaled.labels.length).toBeGreaterThan(0)
+    expect(scaled.labels.length).toBeLessThan(render(size).labels.length)
+    for (const anchor of ['start', 'end'] as const) {
+      const ys = scaled.labels
+        .filter((label) => label.anchor === anchor)
+        .map((label) => label.y)
+        .sort((a, b) => a - b)
+      ys.slice(1).forEach((y, index) => {
+        expect(y - ys[index]!).toBeGreaterThanOrEqual(lineHeight * 2 - 1e-9)
+      })
+    }
+    scaled.labels.forEach((label) => {
+      const { x, width } = measureSceneLabelBounds(
+        { ...label, fontSize: label.fontSize! * 2 },
+        estimateSceneText,
+      )
+      expect(centerX + x).toBeGreaterThanOrEqual(-1e-9)
+      expect(centerX + x + width).toBeLessThanOrEqual(size.width + 1e-9)
+    })
   })
 
   it('hides the smallest slices first when the chart is too short', () => {

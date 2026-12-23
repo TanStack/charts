@@ -8,9 +8,9 @@ import {
   visualValue,
 } from './mark'
 import {
-  estimateSceneText,
   measureSceneLabelBounds,
   physicalTextAnchor,
+  withChartTextTypography,
 } from './guide-layout'
 import { withPolarFocusGeometry } from './polar-focus-internal'
 import { layoutRadialLabels } from './polar-label-layout-internal'
@@ -153,6 +153,7 @@ export function radialLabels<TDatum>(
         render: ({ layout, color: resolveColor, theme }) => {
           const angle = layout.scales[angleScale]!
           const radius = layout.scales[radiusScale]!
+          const measureText = withChartTextTypography(undefined, layout)
           const candidates = data.flatMap((_datum, datumIndex) => {
             const anglePosition = position(angle, angleValues[datumIndex])
             const radiusPosition = position(radius, radiusValues[datumIndex])
@@ -184,7 +185,7 @@ export function radialLabels<TDatum>(
                     fontSize,
                     fontWeight: options.fontWeight,
                   },
-                  estimateSceneText,
+                  measureText,
                 ).width,
               },
             ]
@@ -192,7 +193,7 @@ export function radialLabels<TDatum>(
           const placements = layoutRadialLabels(candidates, {
             radius: Math.max(0, ...candidates.map(({ radius }) => radius)),
             ...radialLabelSpacing,
-            lineHeight: fontSize * 1.4,
+            lineHeight: fontSize * (layout.fontScale ?? 1) * 1.4,
             top: layout.chart.y - layout.centerY,
             bottom: layout.chart.y + layout.chart.height - layout.centerY,
             left: layout.chart.x - layout.centerX,
