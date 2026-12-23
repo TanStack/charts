@@ -138,6 +138,8 @@ export function mountChartRenderer<
   let emphasisFocus: ChartFocusState<TDatum, TXValue, TYValue> | undefined
   let focusOwner: FocusOwner | null = null
   let pointerPosition: ChartTooltipPosition | null = null
+  let pointerClientX: number
+  let pointerClientY: number
   let pinnedKey: string | null = null
   let observer: ResizeObserver | undefined
   let observedContentSize:
@@ -254,14 +256,17 @@ export function mountChartRenderer<
       }
     } else {
       cursorPresentation = null
-      const trackedPointer =
+      const trackingPointer =
+        pointerPosition &&
+        pinnedKey === null &&
         (focusOwner === 'pointer' ||
-          (focusOwner === 'controlled' && focusSource === 'pointer')) &&
-        pinnedKey === null
-          ? pointerPosition
-          : null
-      const nextFocusedPoints = trackedPointer
-        ? resolvePointerFocus(trackedPointer.x, trackedPointer.y, maxDistance())
+          (focusOwner === 'controlled' && focusSource === 'pointer'))
+      // A stationary pointer gets no new event when the surface changes size.
+      if (trackingPointer && focusOwner === 'pointer' && reason !== 'update') {
+        refreshPointerPosition()
+      }
+      const nextFocusedPoints = trackingPointer
+        ? resolvePointerFocus(pointerPosition)
         : previousFocusedPoint
           ? (() => {
               const restored = restoreChartFocusPoint(
@@ -281,7 +286,7 @@ export function mountChartRenderer<
         nextFocusedPoint ||
         previousCursorPresentation
       ) {
-        if (!trackedPointer) focusSource = 'restored'
+        if (!trackingPointer) focusSource = 'restored'
         paintFocus(nextFocusedPoint, nextFocusedPoints)
         notifyFocus(nextFocusedPoint, nextFocusedPoints)
       }
@@ -633,35 +638,16 @@ export function mountChartRenderer<
     if (updateTooltip) paintTooltip(point, points)
   }
 
-  const resolveClientPointer = (clientX: number, clientY: number) => {
-    const position = surface?.clientToScene?.(scene, clientX, clientY)
-    if (!position) return null
-    return {
-      position,
-      points: resolvePointerFocus(position.x, position.y, maxDistance()),
-    }
-  }
-  const pointsAtPointer = (clientX: number, clientY: number) => {
-    const resolved = resolveClientPointer(clientX, clientY)
-    pointerPosition = resolved?.position ?? null
-    return resolved?.points ?? []
-  }
   const interaction: ChartInteractionController<TDatum, TXValue, TYValue> = {
     clientToScene(clientX, clientY) {
       if (destroyed) return null
       return surface?.clientToScene?.(scene, clientX, clientY) ?? null
     },
     resolvePointer(clientX, clientY) {
-      if (destroyed) return null
-      const resolved = resolveClientPointer(clientX, clientY)
-      const point = resolved?.points[0]
-      return resolved && point
-        ? {
-            position: resolved.position,
-            point,
-            points: resolved.points,
-          }
-        : null
+      const position = interaction.clientToScene(clientX, clientY)
+      const points = resolvePointerFocus(position)
+      const point = points[0]
+      return position && point ? { position, point, points } : null
     },
     setControlledFocus(target, controlledOptions = {}) {
       if (destroyed) return
@@ -712,17 +698,22 @@ export function mountChartRenderer<
     },
   }
 
-  const scenePositionAtPointer = (clientX: number, clientY: number) => {
-    const position = surface?.clientToScene?.(scene, clientX, clientY)
-    pointerPosition = position ?? null
-    return position
+  const trackPointer = (event: MouseEvent) => {
+    focusOwner = 'pointer'
+    pointerClientX = event.clientX
+    pointerClientY = event.clientY
   }
 
-  const updateFreeCursorAtPointer = (clientX: number, clientY: number) => {
+  const refreshPointerPosition = () => {
+    pointerPosition = interaction.clientToScene(pointerClientX, pointerClientY)
+    return pointerPosition
+  }
+
+  const updateFreeCursorAtPointer = () => {
     const binding = cursorBinding()
     if (binding?.mode !== 'free') return false
     if (cursorIsPinned()) return true
-    const position = scenePositionAtPointer(clientX, clientY)
+    const position = refreshPointerPosition()
     if (!position || !plotContains(scene, position)) {
       pointerPosition = null
       cursorSession?.clearOwnedTransient()
@@ -745,20 +736,20 @@ export function mountChartRenderer<
       return
     }
     if (options.definition.pointer === false || interactionIsPinned()) return
-    focusOwner = 'pointer'
+    trackPointer(event)
     focusSource = 'pointer'
-    if (updateFreeCursorAtPointer(event.clientX, event.clientY)) return
+    if (updateFreeCursorAtPointer()) return
     updateFocus(
-      pointsAtPointer(event.clientX, event.clientY),
+      resolvePointerFocus(refreshPointerPosition()),
       tooltipTracksPointer(),
     )
   }
 
   const handlePointerDown = (event: PointerEvent) => {
     if (options.definition.pointer === false || interactionIsPinned()) return
-    focusOwner = 'pointer'
+    trackPointer(event)
     focusSource = 'pointer'
-    updateFreeCursorAtPointer(event.clientX, event.clientY)
+    updateFreeCursorAtPointer()
   }
 
   const clearPointerFocus = ({ relatedTarget }: MouseEvent | PointerEvent) => {
@@ -837,12 +828,12 @@ export function mountChartRenderer<
     if (activeTooltip && originatedInTooltip) {
       return
     }
-    focusOwner = 'pointer'
+    trackPointer(event)
     const binding = cursorBinding()
     if (binding?.mode === 'free') {
       const state = cursorSession?.getState()
       if (!state) {
-        updateFreeCursorAtPointer(event.clientX, event.clientY)
+        updateFreeCursorAtPointer()
       }
       const current = cursorSession?.getState()
       if (binding.pin && current) {
@@ -855,7 +846,7 @@ export function mountChartRenderer<
       options.onSelect?.(null)
       return
     }
-    const points = pointsAtPointer(event.clientX, event.clientY)
+    const points = resolvePointerFocus(refreshPointerPosition())
     focusSource = 'pointer'
     const point = points[0] ?? null
     let pinChanged = false
@@ -1194,10 +1185,11 @@ export function mountChartRenderer<
   }
 
   function resolvePointerFocus(
-    x: number,
-    y: number,
-    maxDistance: number,
+    position: ChartTooltipPosition | null,
   ): readonly ChartPoint<TDatum, TXValue, TYValue>[] {
+    if (!position) return []
+    const { x, y } = position
+    const maxDistance = options.definition.maxFocusDistance ?? 48
     const points = interactionPoints()
     const focus = resolveRendererFocusStrategy(options.definition.focus)
     const focused = resolveChartPointerFocus(
@@ -1256,24 +1248,13 @@ export function mountChartRenderer<
       return
     }
     if (pointerPosition && pinnedKey === null) {
-      updateFocus(
-        resolvePointerFocus(
-          pointerPosition.x,
-          pointerPosition.y,
-          maxDistance(),
-        ),
-        true,
-      )
+      updateFocus(resolvePointerFocus(pointerPosition), true)
       return
     }
     if (!focusedPoint) return
     const visiblePoints = viewportInteractionPoints(scene, points)
     const point = restoreChartFocusPoint(visiblePoints, focusedPoint)
     updateFocus(point ? focusPointsForPoint(point, visiblePoints) : [], true)
-  }
-
-  function maxDistance() {
-    return options.definition.maxFocusDistance ?? 48
   }
 
   function paintTooltip(
