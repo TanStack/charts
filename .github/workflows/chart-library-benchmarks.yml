@@ -76,14 +76,27 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || !inputs.diagnose_stats
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # GitHub restricts nx-cloud-main to the main branch. The other environment
+    # has no secrets, so PRs use the workspace's read-only default.
+    environment:
+      name: &nx-environment >-
+        ${{ github.repository == 'TanStack/charts' &&
+            github.ref == 'refs/heads/main' &&
+            (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+            'nx-cloud-main' || 'nx-cloud-read-only' }}
+      deployment: false
     env:
+      CHARTS_NX_ENVIRONMENT: *nx-environment
       NX_CLOUD_CONTINUOUS_ASSIGNMENT: 'true'
-      # The Nx Cloud workspace defaults to read-only access. Only trusted runs
-      # on main get the read-write token, so pull requests can read the shared
-      # remote cache but never write to it.
-      NX_CLOUD_ACCESS_TOKEN: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && secrets.NX_CLOUD_ACCESS_TOKEN || '' }}
 
     steps:
+      - name: Require the Nx Cloud write token on main
+        if: env.CHARTS_NX_ENVIRONMENT == 'nx-cloud-main'
+        env:
+          NX_CLOUD_ACCESS_TOKEN: &nx-token ${{ env.CHARTS_NX_ENVIRONMENT == 'nx-cloud-main' && secrets.NX_CLOUD_ACCESS_TOKEN || '' }}
+        run: |
+          : "${NX_CLOUD_ACCESS_TOKEN:?Missing NX_CLOUD_ACCESS_TOKEN in nx-cloud-main}"
+
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -112,28 +125,35 @@ jobs:
       - name: Verify repository-derived comparison provenance
         if: github.event_name != 'pull_request' || steps.static-changes.outputs.static == 'full'
         env:
+          NX_CLOUD_ACCESS_TOKEN: *nx-token
           NX_CLOUD_CONTINUOUS_ASSIGNMENT: 'false'
         run: pnpm exec nx run charts-workspace:benchmark-check
 
       - name: Verify packed package consumers
         if: github.event_name != 'pull_request' || steps.static-changes.outputs.static == 'full'
         env:
+          NX_CLOUD_ACCESS_TOKEN: *nx-token
           NX_CLOUD_CONTINUOUS_ASSIGNMENT: 'false'
         run: pnpm exec nx run charts-workspace:package-check
 
       - name: Start Nx Agents
         id: nx-agents
         if: github.event_name != 'pull_request' || steps.static-changes.outputs.static == 'full'
+        env:
+          NX_CLOUD_ACCESS_TOKEN: *nx-token
         run: pnpm exec nx start-ci-run --distribute-on=".nx/workflows/distribution.yaml"
 
       - name: Run full cached validation graph
         if: github.event_name != 'pull_request' || steps.static-changes.outputs.static == 'full'
         env:
+          NX_CLOUD_ACCESS_TOKEN: *nx-token
           NX_PARALLEL: 4
         run: pnpm exec nx run charts-workspace:ci-distributed
 
       - name: Stop Nx Agents
         if: always() && steps.nx-agents.outcome == 'success'
+        env:
+          NX_CLOUD_ACCESS_TOKEN: *nx-token
         run: pnpm exec nx stop-all-agents
 
       - name: Run documentation validation graph
