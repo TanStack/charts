@@ -102,7 +102,8 @@ const radiusOptions = {
 The range is re-resolved on resize and never mutates the authored D3 scale.
 
 `PolarLayoutContext` contains `chart`, `centerX`, `centerY`, `radius`,
-`startAngle`, `endAngle`, and resolved position scales under `scales`. Each
+`startAngle`, `endAngle`, the host text typography, and resolved position
+scales under `scales`. Each
 `PolarResolvedScale` exposes its `id`, `channel`, semantic `domain`, responsive
 `map`, `ticks`, and `bandwidth`. A `PolarLength` is either a pixel length or a
 callback of the layout context. Use a callback for radii that must remain
@@ -400,7 +401,7 @@ crowded labels readable.
 | `strokeOpacity`, `strokeWidth` | Connector opacity and width                                    |
 
 Labels stack on each side of the center in angular order, `fontSize * 1.4`
-pixels apart. Overlapping labels move apart as little as possible and stay
+pixels apart, multiplied by the host text scale. Overlapping labels move apart as little as possible and stay
 inside the chart bounds. Each connector starts at its own mapped radius and
 bends at an elbow 16 pixels outside the largest mapped radius. Each side
 places its text in one column outside its outermost visible elbow, so no
