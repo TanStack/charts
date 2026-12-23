@@ -82,19 +82,60 @@ describe('CI workflow contract', () => {
     assert.match(diagnostic, /name: Upload phase diagnostics\s+if: always\(\)/)
   })
 
-  test('uses least-privilege permissions and public Nx Cloud access', () => {
+  test('uses least-privilege GitHub permissions', () => {
     assert.match(workflow, /^permissions:\s*\n\s+contents:\s*read\s*$/m)
     assert.match(workflow, /^\s+actions:\s*read\s*$/m)
     assert.equal((workflow.match(/contents:\s*write/g) ?? []).length, 0)
     assert.doesNotMatch(workflow, /id-token:\s*write/)
     assert.doesNotMatch(workflow, /pull-requests:\s*write/)
-    assert.doesNotMatch(workflow, /secrets\.|NX_CLOUD_ACCESS_TOKEN/)
     assert.match(
       job('static'),
       /NX_CLOUD_CONTINUOUS_ASSIGNMENT:\s*['"]true['"]/,
     )
     assert.match(workflow, /concurrency:[\s\S]*cancel-in-progress:\s*true/)
     assertPinnedExternalActions(workflow)
+  })
+
+  test('requires a write token only on trusted main runs', () => {
+    const checks = job('static')
+    const [header, guard, ...steps] = checks.split(/^      - name: /m)
+    const environment = [
+      'environment: name: &nx-environment >-',
+      "${{ github.repository == 'TanStack/charts' &&",
+      "github.ref == 'refs/heads/main' &&",
+      "(github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&",
+      "'nx-cloud-main' || 'nx-cloud-read-only' }}",
+      'deployment: false',
+    ].join(' ')
+    assert.ok(header.replace(/\s+/g, ' ').includes(environment))
+    assert.match(header, /^      CHARTS_NX_ENVIRONMENT: \*nx-environment$/m)
+    assert.match(
+      guard,
+      /^        if: env\.CHARTS_NX_ENVIRONMENT == 'nx-cloud-main'$/m,
+    )
+    assert.ok(
+      guard.includes(
+        "NX_CLOUD_ACCESS_TOKEN: &nx-token ${{ env.CHARTS_NX_ENVIRONMENT == 'nx-cloud-main' && secrets.NX_CLOUD_ACCESS_TOKEN || '' }}",
+      ),
+    )
+    assert.match(guard, /run: \|\s+: "\$\{NX_CLOUD_ACCESS_TOKEN:\?[^}]+\}"/)
+    assert.match(steps[0], /^Checkout\n/)
+    assert.equal(nxConfig.nxCloudAccessToken, undefined)
+    const instructions = workflow.replace(/^\s*#.*$/gm, '')
+    assert.equal((instructions.match(/\bsecrets\b/g) ?? []).length, 1)
+    assert.doesNotMatch(
+      workflow.replace(checks, '') + header,
+      /NX_CLOUD_ACCESS_TOKEN|\*nx-token/,
+    )
+    for (const step of steps) {
+      if (
+        /run: pnpm exec nx (?:run |start-ci-run |stop-all-agents)/.test(step)
+      ) {
+        assert.match(step, /^          NX_CLOUD_ACCESS_TOKEN: \*nx-token$/m)
+      } else {
+        assert.doesNotMatch(step, /NX_CLOUD_ACCESS_TOKEN|\*nx-token/)
+      }
+    }
   })
 
   test('pins every external action used by shared setup', () => {
