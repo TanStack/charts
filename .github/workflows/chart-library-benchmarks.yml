@@ -78,6 +78,10 @@ jobs:
     timeout-minutes: 15
     env:
       NX_CLOUD_CONTINUOUS_ASSIGNMENT: 'true'
+      # The Nx Cloud workspace defaults to read-only access. Only trusted runs
+      # on main get the read-write token, so pull requests can read the shared
+      # remote cache but never write to it.
+      NX_CLOUD_ACCESS_TOKEN: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && secrets.NX_CLOUD_ACCESS_TOKEN || '' }}
 
     steps:
       - name: Checkout
