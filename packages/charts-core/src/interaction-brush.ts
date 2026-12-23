@@ -5,8 +5,10 @@ import type { InteractionAxis } from './interaction-axis-internal'
 import {
   cloneInteractionRange as cloneRange,
   normalizeInteractionRange as normalizeRange,
+  resolveControlHoverPassthrough,
   sameInteractionRange as sameRange,
 } from './interaction-range-internal'
+import type { ChartControlHover } from './interaction-range-internal'
 import type { ControlledSignal } from './interaction-signal'
 import type {
   ChartControl,
@@ -22,6 +24,8 @@ import type {
   ChartHostControlInstance,
 } from './dom-types'
 import type { BrushSelection, D3BrushEvent } from 'd3-brush'
+
+export type { ChartControlHover } from './interaction-range-internal'
 
 export interface BrushRange<TValue extends ChartValue> {
   readonly start: TValue
@@ -61,6 +65,12 @@ interface BrushXBaseOptions<TValue extends ChartValue> {
   endAriaLabel?: string
   format?: (value: TValue, context: BrushXFormatContext) => string
   handleSize?: number
+  /**
+   * `passthrough` lets idle hover over the blank plot focus points and show
+   * the tooltip. The selection, handles, drags, clicks, and keyboard input
+   * stay with the brush. Defaults to `capture`.
+   */
+  hover?: ChartControlHover
   selectionStyle?: SceneStyle
   handleStyle?: SceneStyle
 }
@@ -93,6 +103,7 @@ interface BrushXControl<TValue extends ChartValue> extends ChartHostControl {
   readonly endAriaLabel: string
   readonly format: (value: TValue, context: BrushXFormatContext) => string
   readonly handleSize: number
+  readonly hover: boolean
   readonly selectionStyle: SceneStyle
   readonly handleStyle: SceneStyle
   readonly change: (
@@ -117,6 +128,7 @@ export function brushX<TValue extends ChartValue>(
 ): ChartControl<TValue, any> {
   const id = options.id ?? defaultId
   const handleSize = finitePositive(options.handleSize ?? 24, 'handleSize')
+  const hover = resolveControlHoverPassthrough(options.hover, 'brushX')
   const keyboard =
     'values' in options && options.values !== undefined
       ? options.keyboard !== false
@@ -168,6 +180,7 @@ export function brushX<TValue extends ChartValue>(
         endAriaLabel: options.endAriaLabel ?? 'Range end',
         format,
         handleSize,
+        hover,
         selectionStyle,
         handleStyle,
         change(value, reason) {
@@ -242,6 +255,7 @@ const brushXControlExtension: ChartHostControlExtension = {
 function createBrushXControl({
   container,
   surface,
+  clearTransientFocus,
 }: Parameters<
   ChartHostControlExtension['create']
 >[0]): ChartHostControlInstance {
@@ -274,6 +288,7 @@ function createBrushXControl({
   let activeInput: 'mouse' | 'touch' | undefined
   let activeView: (Window & typeof globalThis) | undefined
   let cancelledTouchRange: BrushRange<ChartValue> | undefined
+  let overlay: Element | null | undefined
   const brush = createD3BrushX<unknown>()
     .touchable(true)
     .on('start.chart-brush-x', handleStart)
@@ -287,6 +302,7 @@ function createBrushXControl({
 
   return {
     update(nextControl, nextScene) {
+      const previous = control
       const next = asBrushXControl(nextControl)
       control = next
       scene = nextScene
@@ -309,15 +325,25 @@ function createBrushXControl({
         ])
         .handleSize(next.handleSize)
       select(group).call(brush)
+      overlay = group.querySelector('.overlay')
 
       if (
         active &&
         gestureRange &&
         origin &&
+        sameRange(next.axis, next.range, gestureRange) &&
+        // Until the drag moves the range, clearing passed-through focus on
+        // press can still relayout the chart and shift the x mapping.
+        (!next.hover ||
+          gestureRange !== origin ||
+          next.axis.extent.every(
+            (position) =>
+              previous!.axis.scale.map(next.axis.valueAt(position)) ===
+              next.axis.scale.map(next.axis.valueAt(position)),
+          )) &&
         (!next.axis.values ||
           (next.axis.indexOf(origin.start) >= 0 &&
-            next.axis.indexOf(origin.end) >= 0)) &&
-        sameRange(next.axis, next.range, gestureRange)
+            next.axis.indexOf(origin.end) >= 0))
       ) {
         decorate()
         return
@@ -334,7 +360,17 @@ function createBrushXControl({
       moveTo(next.range)
     },
     contains(eventTarget) {
-      return Boolean(eventTarget && root.contains(eventTarget as Node))
+      return (
+        (!!control?.hover && active) ||
+        root.contains(eventTarget as Node | null)
+      )
+    },
+    passesHover(eventTarget) {
+      return (
+        !!control?.hover &&
+        !active &&
+        (eventTarget === root || eventTarget === overlay)
+      )
     },
     destroy() {
       if (active) {
@@ -353,22 +389,20 @@ function createBrushXControl({
       root.remove()
       control = undefined
       scene = undefined
-      active = false
       cancelledTouchRange = undefined
     },
   }
 
   function handleStart(event: D3BrushEvent<unknown>) {
     if (moving || !event.sourceEvent || !control) return
+    const source = event.sourceEvent
     active = true
-    origin = cloneRange(control.range)
-    gestureRange = cloneRange(control.range)
-    target = eventTarget(event.sourceEvent, control)
-    activeInput = isTouchSource(event.sourceEvent) ? 'touch' : 'mouse'
+    gestureRange = origin = cloneRange(control.range)
+    target = eventTarget(source, control)
+    activeInput = isTouchSource(source) ? 'touch' : 'mouse'
     activeView =
-      eventView(event.sourceEvent) ??
-      container.ownerDocument.defaultView ??
-      undefined
+      eventView(source) ?? container.ownerDocument.defaultView ?? undefined
+    if (control.hover) clearTransientFocus()
   }
 
   function handleBrush(event: D3BrushEvent<unknown>) {
@@ -714,17 +748,14 @@ function eventTarget<TValue extends ChartValue>(
       ? (source.target as Element | null)
       : null
   if (element?.classList.contains('selection')) return 'selection'
+  const startIsWest =
+    control.axis.position(control.range.start) <=
+    control.axis.position(control.range.end)
   if (element?.classList.contains('handle--w')) {
-    return control.axis.position(control.range.start) <=
-      control.axis.position(control.range.end)
-      ? 'start'
-      : 'end'
+    return startIsWest ? 'start' : 'end'
   }
   if (element?.classList.contains('handle--e')) {
-    return control.axis.position(control.range.start) <=
-      control.axis.position(control.range.end)
-      ? 'end'
-      : 'start'
+    return startIsWest ? 'end' : 'start'
   }
   return 'new'
 }

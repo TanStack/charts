@@ -1368,7 +1368,7 @@ const entries = [
     'Interactive legend + DOM host',
     'benchmarks/entries/charts-interactive-legend.ts',
     'TanStack DOM host',
-    2.86328125,
+    2_921 / 1024,
     {
       rendererBoundary: 'svg',
       inputBoundary: {
@@ -1521,7 +1521,7 @@ const entries = [
     'Horizontal brush + DOM host',
     'benchmarks/entries/charts-brush-x.ts',
     'TanStack DOM host',
-    20.30859375,
+    20_699 / 1024,
     {
       rendererBoundary: 'svg',
       inputBoundary: {
@@ -1557,7 +1557,7 @@ const entries = [
     'Horizontal zoom + DOM host',
     'benchmarks/entries/charts-zoom-x.ts',
     'TanStack DOM host',
-    20.55078125,
+    21_135 / 1024,
     {
       rendererBoundary: 'svg',
       inputBoundary: {
@@ -1632,7 +1632,7 @@ const entries = [
   budgeted(
     'React line consumer + mark Canvas renderer',
     'benchmarks/entries/charts-react-line-mark-canvas.ts',
-    46_846 / 1024,
+    46_828 / 1024,
     {
       external: ['react', 'react/jsx-runtime', 'react-dom'],
       rendererBoundary: 'mixed',
@@ -1731,7 +1731,7 @@ const entries = [
   lockedBudgeted(
     'React compact-scale line consumer',
     'benchmarks/entries/charts-react-compact-line.ts',
-    31.6767578125,
+    32_454 / 1024,
     {
       external: ['react', 'react/jsx-runtime', 'react-dom'],
       rendererBoundary: 'svg',
@@ -1899,7 +1899,7 @@ const entries = [
   budgeted(
     'Stats parity surface',
     'benchmarks/entries/charts-stats-parity.ts',
-    59_140 / 1024,
+    59_124 / 1024,
   ),
   locked(
     'Custom-scale line scene',
@@ -1959,12 +1959,12 @@ const entries = [
   budgeted(
     'Direct D3 quadtree + TanStack DOM host',
     'benchmarks/entries/charts-d3-quadtree-dom.ts',
-    39.9814453125,
+    40_951 / 1024,
   ),
   budgeted(
     'Direct D3 Delaunay + TanStack DOM host',
     'benchmarks/entries/charts-d3-delaunay-dom.ts',
-    45.244140625,
+    46_349 / 1024,
   ),
   measured('D3 array numeric kernel', 'benchmarks/entries/d3-array-kernel.ts'),
   measured(
@@ -2168,7 +2168,7 @@ const entries = [
   budgeted(
     'React Stats parity surface',
     'benchmarks/entries/charts-react-stats-parity.tsx',
-    60_236 / 1024,
+    60_232 / 1024,
     { external: ['react', 'react/jsx-runtime', 'react-dom'] },
   ),
   measured('Plot minimal line', 'benchmarks/entries/minimal-line.ts'),

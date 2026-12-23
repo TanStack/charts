@@ -238,7 +238,9 @@ Browser control extensions receive `setStateFocus(focus)` from their host.
 It overrides only inline-state matching, not interaction focus, tooltip
 content, cursor state, or focus-filtered geometry. Pass `null` to restore
 matching against real interaction focus. Controls own refreshing that override
-when their scene changes and clearing it on removal. The context and lifecycle
+when their scene changes and clearing it on removal. Extensions also receive
+`clearTransientFocus()` to clear unpinned pointer focus when a `passesHover`
+control begins a gesture. The context and lifecycle
 types are exported as `ChartHostControlExtensionContext`,
 `ChartHostControlExtension`, and `ChartHostControlInstance`.
 

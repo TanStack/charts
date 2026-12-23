@@ -219,6 +219,115 @@ describe('renderer-neutral chart host', () => {
     },
   )
 
+  it('clears unpinned transient focus via clearTransientFocus without clearing pinned focus', () => {
+    const fake = createFakeRenderer()
+    let clearTransientFocus!: ChartHostControlExtensionContext<
+      Datum,
+      number,
+      number
+    >['clearTransientFocus']
+    const extension: ChartHostControlExtension<Datum, number, number> = {
+      id: 'clear-transient-focus-test',
+      create(context) {
+        clearTransientFocus = context.clearTransientFocus
+        return { update() {}, destroy() {} }
+      },
+    }
+    const onFocusChange = vi.fn()
+    const host = mountChartRenderer(document.createElement('div'), {
+      definition: defineChart(definition, {
+        tooltip: tooltipExtension,
+        controls: [
+          {
+            id: 'clear-transient-focus-control',
+            resolve: () => ({
+              nodes: [],
+              controls: [{ key: 'clear-transient-focus', extension }],
+            }),
+          },
+        ],
+      }),
+      renderer: fake.renderer,
+      width: 480,
+      height: 260,
+      ariaLabel: 'Clear transient focus test',
+      onFocusChange,
+    })
+    const point = host.getScene().points[0]!
+    host.interaction.setControlledFocus({
+      position: { x: point.x, y: point.y },
+      point,
+      points: [point],
+    })
+    expect(onFocusChange).toHaveBeenLastCalledWith(point)
+
+    onFocusChange.mockClear()
+    fake.paintFocus.mockClear()
+    clearTransientFocus()
+    expect(onFocusChange).toHaveBeenLastCalledWith(null)
+    expect(fake.paintFocus.mock.calls.at(-1)?.[1]).toBeNull()
+
+    host.interaction.setControlledFocus(point, { pinned: true })
+    onFocusChange.mockClear()
+    clearTransientFocus()
+    expect(onFocusChange).not.toHaveBeenCalled()
+
+    host.destroy()
+    expect(() => clearTransientFocus()).not.toThrow()
+  })
+
+  it('keeps a shared free cursor published over an existing capturing control', () => {
+    const controller = createChartCursor<number, number>()
+    const fake = createFakeRenderer()
+    const container = document.createElement('div')
+    const overlay = document.createElement('div')
+    const cursor = { use: cursorHost, mode: 'free' as const, controller }
+    const extension: ChartHostControlExtension = {
+      id: 'capture-test',
+      create() {
+        container.append(overlay)
+        return {
+          update() {},
+          destroy() {
+            overlay.remove()
+          },
+          contains(target) {
+            return target === overlay
+          },
+        }
+      },
+    }
+    const host = mountChartRenderer(container, {
+      definition: defineChart(definition, {
+        cursor,
+        controls: [
+          {
+            id: 'capture-test',
+            resolve: () => ({
+              nodes: [],
+              controls: [{ key: 'overlay', extension }],
+            }),
+          },
+        ],
+      }),
+      renderer: fake.renderer,
+      width: 480,
+      height: 260,
+      ariaLabel: 'Cursor and capturing overlay',
+    })
+    const event = () =>
+      new MouseEvent('pointermove', { bubbles: true, clientX: 20, clientY: 30 })
+    try {
+      fake.element.dispatchEvent(event())
+      const published = controller.getState()
+      expect(published?.source).toBe('pointer')
+      overlay.dispatchEvent(event())
+      expect(controller.getState()).toBe(published)
+    } finally {
+      host.destroy()
+    }
+  })
+
   it('rejects tooltip extensions owned by another host', () => {
     const nativeTooltip: ChartTooltipExtensionToken<'react-native'> = {
       id: 'native-tooltip',
