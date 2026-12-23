@@ -398,4 +398,56 @@ describe('layoutRadialLabels', () => {
       })
     }
   })
+
+  it('does not let an unreachable label decide which label stays', () => {
+    const placements = layoutRadialLabels(
+      [
+        label(90, { priority: 2 }),
+        label(60, { priority: 1, width: 60 }),
+        label(0, { priority: 3, width: 62 }),
+      ],
+      { ...options, top: -100, bottom: 100, right: 180, maxShift: 8 },
+    )
+
+    expect(placements.map((placement) => placement.visible)).toEqual([
+      true,
+      false,
+      false,
+    ])
+  })
+
+  it('always shows the highest-priority label that fits alone on each side', () => {
+    const limits = { top: -100, bottom: 100, left: -180, right: 180 }
+    let seed = 7
+    const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647
+
+    for (let run = 0; run < 2000; run += 1) {
+      const layoutOptions = {
+        ...options,
+        ...limits,
+        maxShift: run % 2 ? 8 : Infinity,
+      }
+      const labels = Array.from({ length: 5 }, (_, index) =>
+        label(random() * 360, { priority: index, width: 30 + random() * 40 }),
+      )
+      const placements = layoutRadialLabels(labels, layoutOptions)
+
+      for (const side of ['left', 'right'] as const) {
+        const best = labels.reduce((current, item, index) => {
+          const [alone] = layoutRadialLabels([item], layoutOptions)
+          return alone?.visible && alone.side === side ? index : current
+        }, -1)
+        if (best >= 0) expect(placements[best]?.visible).toBe(true)
+      }
+    }
+  })
+
+  it('starts a connector at the center for a negative radius', () => {
+    const [placement] = layoutRadialLabels(
+      [label(90, { radius: -30 })],
+      options,
+    )
+
+    expect(placement?.visible && Math.hypot(...placement.connector[0]!)).toBe(0)
+  })
 })

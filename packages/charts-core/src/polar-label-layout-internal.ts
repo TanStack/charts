@@ -89,9 +89,11 @@ export function layoutRadialLabels(
         labels,
         options,
       )
+    // A label that no layout can show must not hide another one.
+    const eligible = sides[side].filter((index) => place([index]).size > 0)
     const positions = restoreHidden(
-      place(fitColumn(sides[side], elbowX, room, labels)),
-      sides[side],
+      place(fitColumn(eligible, elbowX, room, labels)),
+      eligible,
       (indexes) =>
         Math.max(...indexes.map(elbowX)) +
           Math.max(...indexes.map((index) => labels[index]!.width)) <=
@@ -110,7 +112,7 @@ export function layoutRadialLabels(
         y,
         side,
         connector: [
-          point(angle, labels[index]!.radius),
+          point(angle, Math.max(0, labels[index]!.radius)),
           point(angle, elbowRadius),
           [direction * column, y],
         ],
