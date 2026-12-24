@@ -154,6 +154,21 @@ export function radialLabels<TDatum>(
           const angle = layout.scales[angleScale]!
           const radius = layout.scales[radiusScale]!
           const measureText = withChartTextTypography(undefined, layout)
+          const measure = (text: string) =>
+            measureSceneLabelBounds(
+              {
+                kind: 'label',
+                key: '',
+                x: 0,
+                y: 0,
+                text,
+                anchor: 'start',
+                baseline: 'middle',
+                fontSize,
+                fontWeight: options.fontWeight,
+              },
+              measureText,
+            )
           const candidates = data.flatMap((_datum, datumIndex) => {
             const anglePosition = position(angle, angleValues[datumIndex])
             const radiusPosition = position(radius, radiusValues[datumIndex])
@@ -173,27 +188,15 @@ export function radialLabels<TDatum>(
                 angle: anglePosition,
                 radius: radiusPosition,
                 priority: isFiniteNumber(priority) ? priority : 0,
-                width: measureSceneLabelBounds(
-                  {
-                    kind: 'label',
-                    key: '',
-                    x: 0,
-                    y: 0,
-                    text: String(text),
-                    anchor: 'start',
-                    baseline: 'middle',
-                    fontSize,
-                    fontWeight: options.fontWeight,
-                  },
-                  measureText,
-                ).width,
+                width: measure(String(text)).width,
               },
             ]
           })
           const placements = layoutRadialLabels(candidates, {
             radius: Math.max(0, ...candidates.map(({ radius }) => radius)),
             ...radialLabelSpacing,
-            lineHeight: fontSize * (layout.fontScale ?? 1) * 1.4,
+            // Measured height uses the same normalized text scale as the width.
+            lineHeight: measure('0').height * 1.4,
             top: layout.chart.y - layout.centerY,
             bottom: layout.chart.y + layout.chart.height - layout.centerY,
             left: layout.chart.x - layout.centerX,

@@ -133,6 +133,18 @@ describe('radialLabels', () => {
     })
   })
 
+  it.each([0, -1, Number.NaN, Infinity])(
+    'lays out labels at normal size for an invalid text scale of %s',
+    (fontScale) => {
+      const size = { width: 360, height: 480 }
+      const position = ({ text, x, y }: SceneLabel) => ({ text, x, y })
+
+      expect(render(size, {}, fontScale).labels.map(position)).toEqual(
+        render(size).labels.map(position),
+      )
+    },
+  )
+
   it('hides the smallest slices first when the chart is too short', () => {
     const { labels } = render({ width: 640, height: 120 })
     const shown = labels.map((label) => label.text)
