@@ -401,11 +401,12 @@ crowded labels readable.
 | `strokeOpacity`, `strokeWidth` | Connector opacity and width                                    |
 
 Labels stack on each side of the center in angular order, `fontSize * 1.4`
-pixels apart, multiplied by the host text scale. Overlapping labels move apart as little as possible and stay
-inside the chart bounds. Each connector starts at its own mapped radius and
-bends at an elbow 16 pixels outside the largest mapped radius. Each side
-places its text in one column outside its outermost visible elbow, so no
-connector crosses another label.
+pixels apart, multiplied by the host text scale. Overlapping labels move apart
+as little as possible and stay inside the chart bounds. Each connector starts at
+its own mapped radius, or at the center when that radius is negative, and bends
+at an elbow 16 pixels outside the largest mapped radius. Each side places its
+text in one column outside its outermost visible elbow, so no connector crosses
+another label.
 
 A label is hidden when its side runs out of height or when its estimated text
 width would cross the left or right chart edge. When any label in a crowded
