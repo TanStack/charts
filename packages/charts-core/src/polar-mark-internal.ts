@@ -21,14 +21,13 @@ export interface PolarResolvedScale<TValue extends ChartValue = ChartValue> {
   bandwidth: number
 }
 
-export interface PolarLayoutContext {
+export interface PolarLayoutContext extends ChartTextTypography {
   chart: ChartBounds
   centerX: number
   centerY: number
   radius: number
   startAngle: number
   endAngle: number
-  direction?: ChartTextTypography['direction']
   scales: Readonly<Record<string, PolarResolvedScale>>
 }
 
