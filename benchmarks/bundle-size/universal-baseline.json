@@ -19,20 +19,20 @@
       "gzip": 29241
     },
     "React adapter": {
-      "bytes": 85614,
-      "gzip": 30180
+      "bytes": 85671,
+      "gzip": 30206
     },
     "React line consumer": {
-      "bytes": 109273,
-      "gzip": 39541
+      "bytes": 109330,
+      "gzip": 39560
     },
     "Compact-scale line scene": {
       "bytes": 35859,
       "gzip": 12797
     },
     "React compact-scale line consumer": {
-      "bytes": 91771,
-      "gzip": 32435
+      "bytes": 91828,
+      "gzip": 32452
     },
     "Custom-scale line scene": {
       "bytes": 34043,
