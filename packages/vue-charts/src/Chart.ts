@@ -3,11 +3,14 @@ import {
   Teleport,
   defineComponent,
   h,
+  inject,
   onBeforeUnmount,
   onMounted,
   onUpdated,
   ref,
   shallowRef,
+  ssrContextKey,
+  toRaw,
   useId,
 } from 'vue'
 import type { VNode, VNodeChild } from 'vue'
@@ -60,6 +63,7 @@ const ChartImplementation = defineComponent({
     idPrefix: String,
     className: String,
     renderSvg: Function,
+    renderer: Object,
     measureText: Function,
     onFocusChange: Function,
     onFocusGroupChange: Function,
@@ -106,7 +110,13 @@ const ChartImplementation = defineComponent({
         slots.tooltipBody ? handleTooltipBodyChange : undefined,
       ),
     )
-    const initialMarkup = adapter.prerender()
+    // Server rendering needs complete markup. On the client, a supplied renderer
+    // starts from an empty surface so it can play its entrance; hydration keeps
+    // the server markup because Vue does not patch innerHTML while hydrating.
+    const initialMarkup =
+      props.renderer && !inject(ssrContextKey, null)
+        ? undefined
+        : adapter.prerender()
     const container = ref<HTMLElement>()
 
     onMounted(() => {
@@ -205,13 +215,14 @@ function toHostOptions<
     class: _class,
     style: _style,
     renderSvg,
+    renderer,
     onRender,
     ...options
   } = props
   return {
     ...options,
     idPrefix,
-    renderer: resolveRenderer(renderSvg ?? renderChartSvg),
+    renderer: toRaw(renderer) ?? resolveRenderer(renderSvg ?? renderChartSvg),
     onRender: adaptOnRender(onRender),
     onTooltipBodyChange,
   }

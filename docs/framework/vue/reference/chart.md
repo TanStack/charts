@@ -26,6 +26,7 @@ It also owns `focus`, `focusRing`, `cursor`, `tooltip`, `svgAnimation`, `keyboar
 | `tabIndex`           | `number`                                     | `0`                   | Surface tab index; `keyboard: false` forces `-1`                    |
 | `idPrefix`           | `string`                                     | Generated             | Prefix for renderer-owned document IDs                              |
 | `renderSvg`          | `ChartSvgRenderer<TDatum, TXValue, TYValue>` | `renderChartSvg`      | Scene-to-SVG renderer                                               |
+| `renderer`           | `ChartRenderer<TDatum, TXValue, TYValue>`    | SVG renderer          | Surface renderer such as `motion()`; overrides `renderSvg`          |
 | `measureText`        | `ChartTextMeasurer`                          | Host measurer         | Guide text measurement                                              |
 | `onFocusChange`      | `(point: ChartPoint \| null) => void`        | None                  | Primary focus callback                                              |
 | `onFocusGroupChange` | `(points: readonly ChartPoint[]) => void`    | None                  | Grouped focus callback                                              |
@@ -39,6 +40,10 @@ In templates, camel-cased props may use kebab case: `aria-label`,
 `initial-width`, and `on-focus-change` map to `ariaLabel`, `initialWidth`, and
 `onFocusChange`. Listener syntax such as `@focus-change="handleFocus"` supplies
 the callback prop. The component does not forward unrelated attributes.
+
+A supplied renderer also controls the server markup. The default SVG renderer
+outputs the full chart on the server. A Canvas renderer may output only its
+canvas element until the client draws it.
 
 ## Tooltip body slot
 
