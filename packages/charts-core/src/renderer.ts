@@ -256,13 +256,15 @@ export function mountChartRenderer<
       }
     } else {
       cursorPresentation = null
+      const ownsPointer = focusOwner === 'pointer'
       const trackingPointer =
-        pointerPosition &&
         pinnedKey === null &&
-        (focusOwner === 'pointer' ||
-          (focusOwner === 'controlled' && focusSource === 'pointer'))
+        (ownsPointer ||
+          (pointerPosition &&
+            focusOwner === 'controlled' &&
+            focusSource === 'pointer'))
       // A stationary pointer gets no new event when the surface changes size.
-      if (trackingPointer && focusOwner === 'pointer' && reason !== 'update') {
+      if (trackingPointer && ownsPointer && reason !== 'update') {
         refreshPointerPosition()
       }
       const nextFocusedPoints = trackingPointer
@@ -731,6 +733,7 @@ export function mountChartRenderer<
     if (controlContains(event.target)) {
       if (!interactionIsPinned()) {
         pointerPosition = null
+        focusOwner = null
         updateFocus([])
       }
       return
@@ -764,10 +767,10 @@ export function mountChartRenderer<
       )
     ) {
       pointerPosition = null
+      focusOwner = null
       const binding = cursorBinding()
       if (binding) cursorSession?.clearOwnedTransient()
       else updateFocus([])
-      focusOwner = null
     }
   }
   const clearKeyboardFocus = ({ relatedTarget }: FocusEvent) => {

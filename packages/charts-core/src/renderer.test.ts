@@ -875,6 +875,49 @@ describe('renderer-neutral chart host', () => {
     host.destroy()
   })
 
+  it('retries pointer conversion on resize until the pointer leaves', () => {
+    const fake = createFakeRenderer()
+    const container = document.createElement('div')
+    const onFocusChange = vi.fn()
+    const options = {
+      definition: { ...definition, maxFocusDistance: 1_000 },
+      renderer: fake.renderer,
+      width: 480,
+      height: 260,
+      ariaLabel: 'Stationary hover across resizes',
+      onFocusChange,
+    }
+    const host = mountChartRenderer(container, options)
+    fake.element.dispatchEvent(
+      new MouseEvent('pointermove', {
+        bubbles: true,
+        clientX: 123,
+        clientY: 45,
+      }),
+    )
+    expect(onFocusChange.mock.lastCall?.[0]?.datum).toBe(data[0])
+
+    fake.clientToScene.mockReturnValue(null)
+    host.update({ ...options, width: 400 })
+    expect(onFocusChange).toHaveBeenLastCalledWith(null)
+
+    fake.clientToScene.mockReturnValue({ x: 123, y: 45 })
+    host.update({ ...options, width: 420 })
+    expect(fake.clientToScene).toHaveBeenLastCalledWith(
+      host.getScene(),
+      123,
+      45,
+    )
+    expect(onFocusChange.mock.lastCall?.[0]?.datum).toBe(data[0])
+
+    container.dispatchEvent(new MouseEvent('mouseleave'))
+    expect(onFocusChange).toHaveBeenLastCalledWith(null)
+    fake.clientToScene.mockClear()
+    host.update({ ...options, width: 440 })
+    expect(fake.clientToScene).not.toHaveBeenCalled()
+    host.destroy()
+  })
+
   it('resolves pointers against the destination scene returned by focus paint', () => {
     const fake = createFakeRenderer()
     const container = document.createElement('div')
