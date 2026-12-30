@@ -1,5 +1,11 @@
 # @tanstack/charts
 
+## 1.7.0
+
+### Patch Changes
+
+- [#301](https://github.com/TanStack/charts/pull/301) [`5bd3fdd`](https://github.com/TanStack/charts/commit/5bd3fdd1db9fd2ce4eca44ef7fd187cb9a7fd57f) - Keep SVG line and area entrance animations moving smoothly when the chart repaints mid-animation.
+
 ## 1.6.1
 
 ### Patch Changes
