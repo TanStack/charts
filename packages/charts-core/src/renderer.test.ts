@@ -3387,6 +3387,18 @@ describe('renderer-neutral chart host', () => {
           expect(element.hidden).toBe(false)
           expect(element.style.visibility).toBe('')
         }
+
+        reads.length = 0
+        const unsubscribe = controller.subscribe(() => {
+          if (controller.getState()) controller.setState(null)
+        })
+        try {
+          move(0)
+          expect(reads).toEqual([])
+          expect(tooltips.every((element) => element.hidden)).toBe(true)
+        } finally {
+          unsubscribe()
+        }
       } finally {
         for (const { container, host } of charts) {
           host.destroy()
