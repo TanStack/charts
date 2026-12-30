@@ -1,5 +1,87 @@
 # Changelog
 
+## 1.7.0
+
+### @tanstack/charts
+
+#### Patch Changes
+
+- [#301](https://github.com/TanStack/charts/pull/301) [`5bd3fdd`](https://github.com/TanStack/charts/commit/5bd3fdd1db9fd2ce4eca44ef7fd187cb9a7fd57f) - Keep SVG line and area entrance animations moving smoothly when the chart repaints mid-animation.
+
+### @tanstack/react-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`5bd3fdd`](https://github.com/TanStack/charts/commit/5bd3fdd1db9fd2ce4eca44ef7fd187cb9a7fd57f)]:
+  - @tanstack/charts@1.7.0
+
+### @tanstack/react-native-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`5bd3fdd`](https://github.com/TanStack/charts/commit/5bd3fdd1db9fd2ce4eca44ef7fd187cb9a7fd57f)]:
+  - @tanstack/charts@1.7.0
+
+### @tanstack/octane-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`5bd3fdd`](https://github.com/TanStack/charts/commit/5bd3fdd1db9fd2ce4eca44ef7fd187cb9a7fd57f)]:
+  - @tanstack/charts@1.7.0
+
+### @tanstack/preact-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`5bd3fdd`](https://github.com/TanStack/charts/commit/5bd3fdd1db9fd2ce4eca44ef7fd187cb9a7fd57f)]:
+  - @tanstack/charts@1.7.0
+
+### @tanstack/vue-charts
+
+#### Minor Changes
+
+- [#296](https://github.com/TanStack/charts/pull/296) [`8a008b7`](https://github.com/TanStack/charts/commit/8a008b7f21049d9e61a2f0968e841254cf624a0c) - Add a `renderer` prop to the Vue `Chart`, so a Vue chart can use `motion()` and other surface renderers like the React renderer host.
+
+#### Patch Changes
+
+- Updated dependencies [[`5bd3fdd`](https://github.com/TanStack/charts/commit/5bd3fdd1db9fd2ce4eca44ef7fd187cb9a7fd57f)]:
+  - @tanstack/charts@1.7.0
+
+### @tanstack/solid-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`5bd3fdd`](https://github.com/TanStack/charts/commit/5bd3fdd1db9fd2ce4eca44ef7fd187cb9a7fd57f)]:
+  - @tanstack/charts@1.7.0
+
+### @tanstack/svelte-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`5bd3fdd`](https://github.com/TanStack/charts/commit/5bd3fdd1db9fd2ce4eca44ef7fd187cb9a7fd57f)]:
+  - @tanstack/charts@1.7.0
+
+### @tanstack/angular-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`5bd3fdd`](https://github.com/TanStack/charts/commit/5bd3fdd1db9fd2ce4eca44ef7fd187cb9a7fd57f)]:
+  - @tanstack/charts@1.7.0
+
+### @tanstack/lit-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`5bd3fdd`](https://github.com/TanStack/charts/commit/5bd3fdd1db9fd2ce4eca44ef7fd187cb9a7fd57f)]:
+  - @tanstack/charts@1.7.0
+
+### @tanstack/alpine-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`5bd3fdd`](https://github.com/TanStack/charts/commit/5bd3fdd1db9fd2ce4eca44ef7fd187cb9a7fd57f)]:
+  - @tanstack/charts@1.7.0
+
 ## 1.6.1
 
 ### @tanstack/charts
