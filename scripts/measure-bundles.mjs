@@ -1855,7 +1855,7 @@ const entries = [
     'React compact-scale line + tooltip',
     'benchmarks/entries/charts-react-compact-line-tooltip.ts',
     'React compact-scale line consumer',
-    4_615 / 1024,
+    4_613 / 1024,
     {
       external: ['react', 'react/jsx-runtime', 'react-dom'],
       rendererBoundary: 'svg',
@@ -1899,7 +1899,7 @@ const entries = [
   budgeted(
     'Stats parity surface',
     'benchmarks/entries/charts-stats-parity.ts',
-    59_255 / 1024,
+    59_229 / 1024,
   ),
   locked(
     'Custom-scale line scene',
@@ -2168,7 +2168,7 @@ const entries = [
   budgeted(
     'React Stats parity surface',
     'benchmarks/entries/charts-react-stats-parity.tsx',
-    60_372 / 1024,
+    60_367 / 1024,
     { external: ['react', 'react/jsx-runtime', 'react-dom'] },
   ),
   measured('Plot minimal line', 'benchmarks/entries/minimal-line.ts'),
