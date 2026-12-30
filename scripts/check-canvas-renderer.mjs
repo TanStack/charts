@@ -37,6 +37,41 @@ const bundle = await build({
       import { vector } from '@tanstack/charts/vector'
       import { tooltip } from '@tanstack/charts/tooltip'
 
+      window.mountResizeCheck = (renderer) => {
+        const container = document.querySelector('#resize')
+        const mount = renderer === 'SVG' ? mountChart : mountCanvasChart
+        const data = [
+          { id: 'A', x: 80, y: 40 },
+          { id: 'B', x: 160, y: 80 },
+        ]
+        let focused
+        const options = {
+          definition: defineChart({
+            marks: [dot(data, { x: 'x', y: 'y', key: 'id' })],
+            scales: {
+              x: { scale: scaleLinear().domain([0, 240]) },
+              y: { scale: scaleLinear().domain([160, 0]) },
+            },
+            margin: 0,
+            guides: false,
+            focus: 'nearest-x',
+          }),
+          ariaLabel: 'Hover on resize',
+          onFocusChange: (point) => {
+            focused = point?.datum.id
+          },
+        }
+        const host = mount(container, { ...options, width: 240, height: 160 })
+        return ({ x, y }) => {
+          const before = focused
+          host.update({ ...options, width: 120, height: 80 })
+          const after = focused
+          const hit = host.interaction.resolvePointer(x, y)?.point.datum.id
+          host.destroy()
+          return { before, after, hit }
+        }
+      }
+
       window.runCanvasRendererCheck = async () => {
         const container = document.querySelector('#surface')
         container.style.setProperty('--smoke-fill', '#00ff00')
@@ -890,6 +925,28 @@ try {
   )
   await page.addScriptTag({ content: bundle.outputFiles[0].text })
   const result = await page.evaluate(() => window.runCanvasRendererCheck())
+
+  // The CSS box stays fixed. Client (184, 104) maps to (80, 40) then (40, 20).
+  await page.setContent(
+    '<style>#resize .ts-chart{width:100%;height:100%;display:block}</style>' +
+      '<div id="resize" style="position:absolute;left:24px;top:24px;width:480px;height:320px"></div>',
+  )
+  const pointer = { x: 184, y: 104 }
+  const hover = {}
+  for (const renderer of ['SVG', 'Canvas']) {
+    await page.mouse.move(0, 0)
+    const resize = await page.evaluateHandle(
+      (name) => window.mountResizeCheck(name),
+      renderer,
+    )
+    await page.mouse.move(pointer.x, pointer.y)
+    hover[renderer] = await resize.evaluate((run, point) => run(point), pointer)
+    await resize.dispose()
+  }
+  assert.deepEqual(hover, {
+    SVG: { before: 'A', after: 'A', hit: 'A' },
+    Canvas: { before: 'A', after: 'A', hit: 'A' },
+  })
 
   assert.equal(result.surface.ratio, 2)
   assert.deepEqual(result.surface.initialBacking, [320, 180])
