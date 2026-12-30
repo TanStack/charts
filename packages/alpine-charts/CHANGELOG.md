@@ -1,5 +1,12 @@
 # @tanstack/alpine-charts
 
+## 1.7.0
+
+### Patch Changes
+
+- Updated dependencies [[`5bd3fdd`](https://github.com/TanStack/charts/commit/5bd3fdd1db9fd2ce4eca44ef7fd187cb9a7fd57f)]:
+  - @tanstack/charts@1.7.0
+
 ## 1.6.1
 
 ### Patch Changes
