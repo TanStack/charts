@@ -1,5 +1,93 @@
 # Changelog
 
+## 1.7.1
+
+### @tanstack/charts
+
+#### Patch Changes
+
+- [#304](https://github.com/TanStack/charts/pull/304) [`8b8b161`](https://github.com/TanStack/charts/commit/8b8b1614e1c400945a3b469c348746fc8a0b85d4) - Clamp a numeric rectangle corner radius to half the shorter edge in static SVG, cursor guides, and React Native, so corners on narrow or short rectangles stay circular and match Canvas.
+
+- [#306](https://github.com/TanStack/charts/pull/306) [`04838d6`](https://github.com/TanStack/charts/commit/04838d697935923e120e8d419999ed4af9eea9d0) - Batch tooltip layout reads across charts that share a cursor so moving between data points costs fewer layouts.
+
+- [#303](https://github.com/TanStack/charts/pull/303) [`7068fc4`](https://github.com/TanStack/charts/commit/7068fc4b28d1efb5b3c848096338a0b83672a3aa) - Keep hydrated React charts from replaying entrance motion when Activity restores their effects.
+
+- [#302](https://github.com/TanStack/charts/pull/302) [`7f4c6f5`](https://github.com/TanStack/charts/commit/7f4c6f5f48d316b4febe8514ff0eedf0da53ca5b) - Keep hover focus under a stationary pointer when an SVG or Canvas chart resizes.
+
+### @tanstack/react-charts
+
+#### Patch Changes
+
+- [#303](https://github.com/TanStack/charts/pull/303) [`7068fc4`](https://github.com/TanStack/charts/commit/7068fc4b28d1efb5b3c848096338a0b83672a3aa) - Keep hydrated React charts from replaying entrance motion when Activity restores their effects.
+
+- Updated dependencies [[`8b8b161`](https://github.com/TanStack/charts/commit/8b8b1614e1c400945a3b469c348746fc8a0b85d4), [`04838d6`](https://github.com/TanStack/charts/commit/04838d697935923e120e8d419999ed4af9eea9d0), [`7068fc4`](https://github.com/TanStack/charts/commit/7068fc4b28d1efb5b3c848096338a0b83672a3aa), [`7f4c6f5`](https://github.com/TanStack/charts/commit/7f4c6f5f48d316b4febe8514ff0eedf0da53ca5b)]:
+  - @tanstack/charts@1.7.1
+
+### @tanstack/react-native-charts
+
+#### Patch Changes
+
+- [#304](https://github.com/TanStack/charts/pull/304) [`8b8b161`](https://github.com/TanStack/charts/commit/8b8b1614e1c400945a3b469c348746fc8a0b85d4) - Clamp a numeric rectangle corner radius to half the shorter edge in static SVG, cursor guides, and React Native, so corners on narrow or short rectangles stay circular and match Canvas.
+
+- Updated dependencies [[`8b8b161`](https://github.com/TanStack/charts/commit/8b8b1614e1c400945a3b469c348746fc8a0b85d4), [`04838d6`](https://github.com/TanStack/charts/commit/04838d697935923e120e8d419999ed4af9eea9d0), [`7068fc4`](https://github.com/TanStack/charts/commit/7068fc4b28d1efb5b3c848096338a0b83672a3aa), [`7f4c6f5`](https://github.com/TanStack/charts/commit/7f4c6f5f48d316b4febe8514ff0eedf0da53ca5b)]:
+  - @tanstack/charts@1.7.1
+
+### @tanstack/octane-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`8b8b161`](https://github.com/TanStack/charts/commit/8b8b1614e1c400945a3b469c348746fc8a0b85d4), [`04838d6`](https://github.com/TanStack/charts/commit/04838d697935923e120e8d419999ed4af9eea9d0), [`7068fc4`](https://github.com/TanStack/charts/commit/7068fc4b28d1efb5b3c848096338a0b83672a3aa), [`7f4c6f5`](https://github.com/TanStack/charts/commit/7f4c6f5f48d316b4febe8514ff0eedf0da53ca5b)]:
+  - @tanstack/charts@1.7.1
+
+### @tanstack/preact-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`8b8b161`](https://github.com/TanStack/charts/commit/8b8b1614e1c400945a3b469c348746fc8a0b85d4), [`04838d6`](https://github.com/TanStack/charts/commit/04838d697935923e120e8d419999ed4af9eea9d0), [`7068fc4`](https://github.com/TanStack/charts/commit/7068fc4b28d1efb5b3c848096338a0b83672a3aa), [`7f4c6f5`](https://github.com/TanStack/charts/commit/7f4c6f5f48d316b4febe8514ff0eedf0da53ca5b)]:
+  - @tanstack/charts@1.7.1
+
+### @tanstack/vue-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`8b8b161`](https://github.com/TanStack/charts/commit/8b8b1614e1c400945a3b469c348746fc8a0b85d4), [`04838d6`](https://github.com/TanStack/charts/commit/04838d697935923e120e8d419999ed4af9eea9d0), [`7068fc4`](https://github.com/TanStack/charts/commit/7068fc4b28d1efb5b3c848096338a0b83672a3aa), [`7f4c6f5`](https://github.com/TanStack/charts/commit/7f4c6f5f48d316b4febe8514ff0eedf0da53ca5b)]:
+  - @tanstack/charts@1.7.1
+
+### @tanstack/solid-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`8b8b161`](https://github.com/TanStack/charts/commit/8b8b1614e1c400945a3b469c348746fc8a0b85d4), [`04838d6`](https://github.com/TanStack/charts/commit/04838d697935923e120e8d419999ed4af9eea9d0), [`7068fc4`](https://github.com/TanStack/charts/commit/7068fc4b28d1efb5b3c848096338a0b83672a3aa), [`7f4c6f5`](https://github.com/TanStack/charts/commit/7f4c6f5f48d316b4febe8514ff0eedf0da53ca5b)]:
+  - @tanstack/charts@1.7.1
+
+### @tanstack/svelte-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`8b8b161`](https://github.com/TanStack/charts/commit/8b8b1614e1c400945a3b469c348746fc8a0b85d4), [`04838d6`](https://github.com/TanStack/charts/commit/04838d697935923e120e8d419999ed4af9eea9d0), [`7068fc4`](https://github.com/TanStack/charts/commit/7068fc4b28d1efb5b3c848096338a0b83672a3aa), [`7f4c6f5`](https://github.com/TanStack/charts/commit/7f4c6f5f48d316b4febe8514ff0eedf0da53ca5b)]:
+  - @tanstack/charts@1.7.1
+
+### @tanstack/angular-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`8b8b161`](https://github.com/TanStack/charts/commit/8b8b1614e1c400945a3b469c348746fc8a0b85d4), [`04838d6`](https://github.com/TanStack/charts/commit/04838d697935923e120e8d419999ed4af9eea9d0), [`7068fc4`](https://github.com/TanStack/charts/commit/7068fc4b28d1efb5b3c848096338a0b83672a3aa), [`7f4c6f5`](https://github.com/TanStack/charts/commit/7f4c6f5f48d316b4febe8514ff0eedf0da53ca5b)]:
+  - @tanstack/charts@1.7.1
+
+### @tanstack/lit-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`8b8b161`](https://github.com/TanStack/charts/commit/8b8b1614e1c400945a3b469c348746fc8a0b85d4), [`04838d6`](https://github.com/TanStack/charts/commit/04838d697935923e120e8d419999ed4af9eea9d0), [`7068fc4`](https://github.com/TanStack/charts/commit/7068fc4b28d1efb5b3c848096338a0b83672a3aa), [`7f4c6f5`](https://github.com/TanStack/charts/commit/7f4c6f5f48d316b4febe8514ff0eedf0da53ca5b)]:
+  - @tanstack/charts@1.7.1
+
+### @tanstack/alpine-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`8b8b161`](https://github.com/TanStack/charts/commit/8b8b1614e1c400945a3b469c348746fc8a0b85d4), [`04838d6`](https://github.com/TanStack/charts/commit/04838d697935923e120e8d419999ed4af9eea9d0), [`7068fc4`](https://github.com/TanStack/charts/commit/7068fc4b28d1efb5b3c848096338a0b83672a3aa), [`7f4c6f5`](https://github.com/TanStack/charts/commit/7f4c6f5f48d316b4febe8514ff0eedf0da53ca5b)]:
+  - @tanstack/charts@1.7.1
+
 ## 1.7.0
 
 ### @tanstack/charts
