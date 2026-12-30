@@ -167,6 +167,63 @@ describe('presentation subscriber re-entry', () => {
 
 describe('motion resize policy', () => {
   it.each([false, true])(
+    'keeps the painted line and area on a repaint (resized: %s)',
+    (resized) => {
+      const data = [
+        { x: 1, y: 2 },
+        { x: 2, y: 4 },
+      ]
+      const definition = defineChart({
+        marks: [
+          lineY(data, { x: 'x', y: 'y' }),
+          areaY(data, { x: 'x', y: 'y' }),
+        ],
+        scales: {
+          x: { scale: scaleLinear().domain([0, 3]) },
+          y: { scale: scaleLinear().domain([0, 5]) },
+        },
+        guides: false,
+      })
+      const first = createChartScene(definition, { width: 300, height: 200 })
+      const next = createChartScene(definition, {
+        width: resized ? 400 : 300,
+        height: resized ? 240 : 200,
+      })
+      const container = document.createElement('div')
+      const frames = installManagedFrames()
+      const surface = motion({
+        resize: resized,
+        transition: { type: 'tween', duration: 100, easing: 'linear' },
+      }).mount(container, () => {})
+      const transforms = () =>
+        [
+          ...container.querySelectorAll('g.ts-chart__line, g.ts-chart__area'),
+        ].map((group) => group.getAttribute('transform'))
+      const render = { ariaLabel: 'Interrupted path entrance' }
+      try {
+        surface.render(first, render)
+        frames.run(40)
+        const painted = transforms()
+        expect(painted).toHaveLength(2)
+        for (const transform of painted) expect(transform).toMatch(/^matrix/)
+        surface.render(next, render)
+        expect(transforms()).toEqual(painted)
+        frames.run(65)
+        expect(transforms()).not.toEqual(painted)
+        expect(transforms()).not.toContain(null)
+        const repainted = transforms()
+        surface.render(next, render)
+        expect(transforms()).toEqual(repainted)
+        frames.run(165)
+        expect(transforms()).toEqual([null, null])
+      } finally {
+        surface.destroy()
+        frames.restore()
+      }
+    },
+  )
+
+  it.each([false, true])(
     'handles a resize during entrance with resize: %s',
     (resize) => {
       const definition = defineChart({
@@ -4727,54 +4784,66 @@ describe('SVG motion', () => {
     frames.restore()
   })
 
-  it('grows radial path groups out from the polar center', () => {
-    const radialRows = [
-      { angle: 0, value: 40 },
-      { angle: 1, value: 80 },
-      { angle: 2, value: 60 },
-      { angle: 3, value: 70 },
-    ]
-    const scene = createChartScene(
-      defineChart({
-        marks: [
-          polar({
-            scales: {
-              angle: { scale: scaleLinear().domain([0, 3]) },
-              radius: { scale: scaleLinear().domain([0, 100]) },
-            },
-            marks: [
-              radialArea(radialRows, {
-                angle: 'angle',
-                radius: 'value',
-              }),
-            ],
-          }),
-        ],
-        scales: { x: null, y: null },
-        guides: false,
-        margin: 0,
-      }),
-      { width: 200, height: 200 },
-    )
-    const container = document.createElement('div')
-    const renderer = motion({
-      transition: { type: 'tween', duration: 100, easing: 'linear' },
-    })
-    const frames = installFrames()
-    const surface = renderer.mount(container, () => {})
-    surface.render(scene, { ariaLabel: 'Radar area' })
-    const area = container.querySelector<SVGGElement>('g.ts-chart__radial-area')
+  it.each(['uninterrupted', 'repainted', 'destroyed'])(
+    'grows radial path groups out from the polar center (%s)',
+    (mode) => {
+      const radialRows = [
+        { angle: 0, value: 40 },
+        { angle: 1, value: 80 },
+        { angle: 2, value: 60 },
+        { angle: 3, value: 70 },
+      ]
+      const scene = createChartScene(
+        defineChart({
+          marks: [
+            polar({
+              scales: {
+                angle: { scale: scaleLinear().domain([0, 3]) },
+                radius: { scale: scaleLinear().domain([0, 100]) },
+              },
+              marks: [
+                radialArea(radialRows, {
+                  angle: 'angle',
+                  radius: 'value',
+                }),
+              ],
+            }),
+          ],
+          scales: { x: null, y: null },
+          guides: false,
+          margin: 0,
+        }),
+        { width: 200, height: 200 },
+      )
+      const container = document.createElement('div')
+      const renderer = motion({
+        transition: { type: 'tween', duration: 100, easing: 'linear' },
+      })
+      const frames = installManagedFrames()
+      const surface = renderer.mount(container, () => {})
+      surface.render(scene, { ariaLabel: 'Radar area' })
+      const area = container.querySelector<SVGGElement>(
+        'g.ts-chart__radial-area',
+      )
 
-    expect(area?.getAttribute('transform')).toBe('scale(0)')
-    frames.run(0)
-    frames.run(50)
-    expect(area?.getAttribute('transform')).toBe('scale(0.5)')
-    frames.run(100)
-    expect(area?.hasAttribute('transform')).toBe(false)
+      expect(area?.getAttribute('transform')).toBe('scale(0)')
+      frames.run(0)
+      frames.run(50)
+      expect(area?.getAttribute('transform')).toBe('scale(0.5)')
+      if (mode !== 'uninterrupted') {
+        surface.render(scene, { ariaLabel: 'Repainted radar area' })
+        expect(area?.getAttribute('transform')).toBe('scale(0.5)')
+        frames.run(75)
+        expect(area?.getAttribute('transform')).toBe('scale(0.625)')
+      }
+      if (mode === 'destroyed') surface.destroy()
+      else frames.run(mode === 'repainted' ? 150 : 100)
+      expect(area?.hasAttribute('transform')).toBe(false)
 
-    surface.destroy()
-    frames.restore()
-  })
+      surface.destroy()
+      frames.restore()
+    },
+  )
 })
 
 function installFrames() {
