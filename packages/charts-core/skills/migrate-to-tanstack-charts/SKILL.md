@@ -7,7 +7,7 @@ description: >
 metadata:
   type: composition
   library: '@tanstack/charts'
-  library_version: '1.7.1'
+  library_version: '1.7.2'
 requires:
   - design-a-chart
   - debug-and-verify-charts

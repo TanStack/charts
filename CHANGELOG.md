@@ -1,5 +1,83 @@
 # Changelog
 
+## 1.7.2
+
+### @tanstack/charts
+
+#### Patch Changes
+
+- [#308](https://github.com/TanStack/charts/pull/308) [`51e53c4`](https://github.com/TanStack/charts/commit/51e53c43629c5cde364674f1db05b447553b4206) - Keep viewport clipping resources visible when focus marks are filtered, so the focused overlay stays visible in static and motion SVG renderers.
+
+### @tanstack/react-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`51e53c4`](https://github.com/TanStack/charts/commit/51e53c43629c5cde364674f1db05b447553b4206)]:
+  - @tanstack/charts@1.7.2
+
+### @tanstack/react-native-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`51e53c4`](https://github.com/TanStack/charts/commit/51e53c43629c5cde364674f1db05b447553b4206)]:
+  - @tanstack/charts@1.7.2
+
+### @tanstack/octane-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`51e53c4`](https://github.com/TanStack/charts/commit/51e53c43629c5cde364674f1db05b447553b4206)]:
+  - @tanstack/charts@1.7.2
+
+### @tanstack/preact-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`51e53c4`](https://github.com/TanStack/charts/commit/51e53c43629c5cde364674f1db05b447553b4206)]:
+  - @tanstack/charts@1.7.2
+
+### @tanstack/vue-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`51e53c4`](https://github.com/TanStack/charts/commit/51e53c43629c5cde364674f1db05b447553b4206)]:
+  - @tanstack/charts@1.7.2
+
+### @tanstack/solid-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`51e53c4`](https://github.com/TanStack/charts/commit/51e53c43629c5cde364674f1db05b447553b4206)]:
+  - @tanstack/charts@1.7.2
+
+### @tanstack/svelte-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`51e53c4`](https://github.com/TanStack/charts/commit/51e53c43629c5cde364674f1db05b447553b4206)]:
+  - @tanstack/charts@1.7.2
+
+### @tanstack/angular-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`51e53c4`](https://github.com/TanStack/charts/commit/51e53c43629c5cde364674f1db05b447553b4206)]:
+  - @tanstack/charts@1.7.2
+
+### @tanstack/lit-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`51e53c4`](https://github.com/TanStack/charts/commit/51e53c43629c5cde364674f1db05b447553b4206)]:
+  - @tanstack/charts@1.7.2
+
+### @tanstack/alpine-charts
+
+#### Patch Changes
+
+- Updated dependencies [[`51e53c4`](https://github.com/TanStack/charts/commit/51e53c43629c5cde364674f1db05b447553b4206)]:
+  - @tanstack/charts@1.7.2
+
 ## 1.7.1
 
 ### @tanstack/charts

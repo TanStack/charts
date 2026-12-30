@@ -1,5 +1,12 @@
 # @tanstack/react-native-charts
 
+## 1.7.2
+
+### Patch Changes
+
+- Updated dependencies [[`51e53c4`](https://github.com/TanStack/charts/commit/51e53c43629c5cde364674f1db05b447553b4206)]:
+  - @tanstack/charts@1.7.2
+
 ## 1.7.1
 
 ### Patch Changes
