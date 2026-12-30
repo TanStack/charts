@@ -1364,6 +1364,7 @@ interface BarShapeGeometry {
   width: number
   height: number
   cornerRadii?: SceneRect['cornerRadii']
+  rx?: string
 }
 
 type BarPathGeometryValues = [
@@ -1453,6 +1454,7 @@ function barShapeGeometry(
       y: numberAttribute(element, 'y'),
       width: numberAttribute(element, 'width'),
       height: numberAttribute(element, 'height'),
+      rx: element.getAttribute('rx') ?? undefined,
     }
   }
   const key = element.getAttribute('data-ts-key')
@@ -1498,6 +1500,12 @@ function applyBarShapeGeometry(
   element.setAttribute('y', formatNumber(next.y))
   element.setAttribute('width', formatNumber(next.width))
   element.setAttribute('height', formatNumber(next.height))
+  if (next.rx) {
+    element.setAttribute(
+      'rx',
+      formatNumber(barCornerRadius(Number(next.rx), next.width, next.height)),
+    )
+  }
 }
 
 function finishBarShapeGeometry(
@@ -1521,6 +1529,15 @@ function finishBarShapeGeometry(
   element.setAttribute('y', formatNumber(geometry.y))
   element.setAttribute('width', formatNumber(geometry.width))
   element.setAttribute('height', formatNumber(geometry.height))
+  if (geometry.rx) element.setAttribute('rx', geometry.rx)
+}
+
+function barCornerRadius(
+  radius: number,
+  width: number,
+  height: number,
+): number {
+  return Math.max(0, Math.min(radius, width / 2, height / 2))
 }
 
 // A repaint starts from the painted transform and animates its entrance suffix to identity.
@@ -2287,6 +2304,7 @@ function addUpdateTrack(
     pointRolling?.outcome.kind === 'transform'
       ? pointRolling.timing
       : context.timingFor(timingContext)
+  const radius = timingContext.role === 'bar' ? next.getAttribute('rx') : null
   current.setAttribute('data-ts-motion-role', timingContext.role)
   const states = attributes.flatMap((attribute) =>
     elementValueStates(
@@ -2298,6 +2316,11 @@ function addUpdateTrack(
   )
   const from = attributes.flatMap((attribute) => attribute.from)
   const to = attributes.flatMap((attribute) => attribute.to)
+  const updateRadius =
+    radius === null
+      ? undefined
+      : barCornerRadiusUpdate(current, attributes, Number(radius))
+  updateRadius?.(from)
   tracks.push({
     ...timing,
     values: bindMotionValues(states, from, to),
@@ -2314,9 +2337,11 @@ function addUpdateTrack(
         )
         offset += count
       }
+      updateRadius?.(values)
     },
     finish() {
       finish()
+      if (radius !== null) current.setAttribute('rx', radius)
       current.removeAttribute('data-ts-motion-role')
     },
     cancel(preservePathEntrance) {
@@ -2328,6 +2353,40 @@ function addUpdateTrack(
       current.removeAttribute('data-ts-motion-role')
     },
   })
+}
+
+function barCornerRadiusUpdate(
+  element: Element,
+  attributes: readonly MotionAttribute[],
+  radius: number,
+): (values: readonly number[]) => void {
+  const width = numberAttribute(element, 'width')
+  const height = numberAttribute(element, 'height')
+  let appliedRadius = radius
+  const offsets: Record<string, number> & {
+    width: number
+    height: number
+    rx: number
+  } = { width: -1, height: -1, rx: -1 }
+  let offset = 0
+  for (const { name, to } of attributes) {
+    offsets[name] = offset
+    offset += to.length
+  }
+  return (values) => {
+    const animatedRadius = values[offsets.rx]
+    const next = barCornerRadius(
+      animatedRadius ?? radius,
+      values[offsets.width] ?? width,
+      values[offsets.height] ?? height,
+    )
+    // Motion writes an animated rx before this runs. A constant rx only needs
+    // to change when the frame's bounds clamp it or restore its original value.
+    if (next !== (animatedRadius ?? appliedRadius)) {
+      element.setAttribute('rx', formatNumber(next))
+    }
+    appliedRadius = next
+  }
 }
 
 function addBarPathUpdateTrack(

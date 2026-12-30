@@ -1711,15 +1711,71 @@ describe('SVG motion', () => {
     }).mount(container, () => {})
     surface.render(scene, { ariaLabel: 'Animated numeric bar' })
     frames.run(0)
-    frames.run(100)
 
     const rectangle = container.querySelector('g.ts-chart__bar-y > rect')
+    expect(rectangle?.getAttribute('rx')).toBe('0')
+    frames.run(10)
+    expect(Number(rectangle?.getAttribute('rx'))).toBeCloseTo(
+      Number(rectangle?.getAttribute('height')) / 2,
+      3,
+    )
+    frames.run(100)
+    expect(rectangle?.getAttribute('rx')).toBe(expected.getAttribute('rx'))
     expect(attributes.map((name) => rectangle?.getAttribute(name))).toEqual(
       expectedGeometry,
     )
 
     surface.destroy()
     frames.restore()
+  })
+
+  it('keeps new scalar corners circular while a retained bar grows', () => {
+    const makeScene = (value: number, radius?: number) =>
+      createChartScene(
+        defineChart({
+          marks: [
+            barY([{ id: 'a', category: 'A', value }], {
+              x: 'category',
+              y: 'value',
+              key: 'id',
+              radius,
+            }),
+          ],
+          scales: {
+            x: { scale: scaleBand().domain(['A']) },
+            y: { scale: scaleLinear().domain([0, 100]) },
+          },
+          guides: false,
+          margin: 0,
+        }),
+        { width: 300, height: 100 },
+      )
+    const container = document.createElement('div')
+    const frames = installFrames()
+    const surface = motion({
+      transition: { type: 'tween', duration: 100, easing: 'linear' },
+    }).mount(container, () => {})
+    try {
+      surface.render(makeScene(4), { ariaLabel: 'Growing bar' })
+      frames.run(0)
+      frames.run(100)
+      const bar = container.querySelector('g.ts-chart__bar-y > rect')
+      expect(bar?.getAttribute('rx')).toBeNull()
+
+      surface.render(makeScene(30, 8), { ariaLabel: 'Growing bar' })
+      expect(container.querySelector('g.ts-chart__bar-y > rect')).toBe(bar)
+      frames.run(100)
+      frames.run(110)
+      expect(Number(bar?.getAttribute('rx'))).toBeCloseTo(
+        Number(bar?.getAttribute('height')) / 2,
+        3,
+      )
+      frames.run(200)
+      expect(bar?.getAttribute('rx')).toBe('8')
+    } finally {
+      surface.destroy()
+      frames.restore()
+    }
   })
 
   it('retains a callback radius path when its resolved form changes', () => {

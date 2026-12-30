@@ -1793,7 +1793,7 @@ const entries = [
   budgeted(
     'Motion SVG renderer',
     'benchmarks/entries/charts-motion-svg-renderer.ts',
-    23_428 / 1024,
+    23_666 / 1024,
     {
       rendererBoundary: 'svg',
       inputBoundary: {
