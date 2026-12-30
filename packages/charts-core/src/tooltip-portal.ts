@@ -173,16 +173,24 @@ function createPortal(
     positionTooltip(() => {
       if (positionContext !== next) return
       const measure = measurePosition(next)
-      if (!measure) return () => hide(false)
+      if (!measure) {
+        return () => {
+          if (positionContext === next) hide(false)
+        }
+      }
       // An already open portal can be sized in the shared read phase.
       // Opening a popover still has to happen before reading its dimensions.
       const needsShow = element.hidden || (usesPopover && !popoverIsOpen())
       const measurePlacement = () => {
         if (positionContext !== next) return
-        return measure()
+        const write = measure()
+        return () => {
+          if (positionContext === next) write()
+        }
       }
       if (!needsShow) return measurePlacement()
       return () => {
+        if (positionContext !== next) return
         show()
         positionTooltip(measurePlacement)
       }
