@@ -7,32 +7,32 @@
       "gzip": 19966
     },
     "D3-scale line + static SVG": {
-      "bytes": 59562,
-      "gzip": 22278
+      "bytes": 59593,
+      "gzip": 22291
     },
     "Representative marks": {
-      "bytes": 83349,
-      "gzip": 30414
+      "bytes": 83380,
+      "gzip": 30426
     },
     "TanStack DOM host": {
-      "bytes": 83289,
-      "gzip": 29241
+      "bytes": 83320,
+      "gzip": 29252
     },
     "React adapter": {
-      "bytes": 85614,
-      "gzip": 30180
+      "bytes": 85645,
+      "gzip": 30196
     },
     "React line consumer": {
-      "bytes": 109273,
-      "gzip": 39541
+      "bytes": 109304,
+      "gzip": 39556
     },
     "Compact-scale line scene": {
       "bytes": 35859,
       "gzip": 12797
     },
     "React compact-scale line consumer": {
-      "bytes": 91771,
-      "gzip": 32435
+      "bytes": 91802,
+      "gzip": 32451
     },
     "Custom-scale line scene": {
       "bytes": 34043,
