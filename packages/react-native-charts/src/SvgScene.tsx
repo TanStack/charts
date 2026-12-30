@@ -288,7 +288,10 @@ function renderSceneNode(
           y={node.y}
           width={node.width}
           height={node.height}
-          rx={node.radius}
+          rx={
+            node.radius &&
+            Math.min(node.radius, node.width / 2, node.height / 2)
+          }
         />
       ) : (
         <Path

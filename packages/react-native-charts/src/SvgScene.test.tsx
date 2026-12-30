@@ -194,6 +194,45 @@ describe('React Native SVG scene renderer', () => {
     expect(markup).not.toContain('<rect')
   })
 
+  it('clamps numeric rect radii to half the shorter edge', () => {
+    const clampedScene = scene()
+    clampedScene.theme = {
+      ...clampedScene.theme,
+      background: 'transparent',
+    }
+    clampedScene.nodes = [
+      {
+        kind: 'rect',
+        key: 'narrow',
+        x: 10,
+        y: 10,
+        width: 4,
+        height: 20,
+        radius: 6,
+      },
+      {
+        kind: 'rect',
+        key: 'short',
+        x: 20,
+        y: 10,
+        width: 20,
+        height: 4,
+        radius: 6,
+      },
+    ]
+
+    const markup = renderToStaticMarkup(
+      <NativeChartScene
+        scene={clampedScene}
+        color="#111827"
+        idPrefix="native-clamped"
+        resolvePaint={resolveNativePaint}
+      />,
+    )
+
+    expect(markup.match(/<rect\b[^>]*rx="2"[^>]*>/g)).toHaveLength(2)
+  })
+
   it('normalizes invalid and oversized native corner radii proportionally', () => {
     expect(resolveRectCornerRadii([8, 4, -2, Infinity], 6, 10)).toEqual([
       4, 2, 0, 0,

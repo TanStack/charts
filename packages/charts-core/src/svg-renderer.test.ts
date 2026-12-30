@@ -161,7 +161,7 @@ describe('SVG scene renderer', () => {
     expect(svg).not.toContain('data-ts-key="original"')
   })
 
-  it('renders selective radii as a path and preserves numeric rect radii', () => {
+  it('renders selective radii as a path and clamps numeric rect radii like Canvas', () => {
     const svg = renderChartSvg(
       {
         ...testScene(),
@@ -185,6 +185,33 @@ describe('SVG scene renderer', () => {
             height: 20,
             radius: 6,
           },
+          {
+            kind: 'rect',
+            key: 'narrow',
+            x: 90,
+            y: 10,
+            width: 4,
+            height: 20,
+            radius: 6,
+          },
+          {
+            kind: 'rect',
+            key: 'short',
+            x: 100,
+            y: 10,
+            width: 20,
+            height: 4,
+            radius: 6,
+          },
+          {
+            kind: 'rect',
+            key: 'zero-width',
+            x: 125,
+            y: 10,
+            width: 0,
+            height: 20,
+            radius: 6,
+          },
         ],
       },
       { ariaLabel: 'Rounded rectangles' },
@@ -195,6 +222,16 @@ describe('SVG scene renderer', () => {
     )
     expect(svg).toContain(
       '<rect data-ts-key="legacy" x="60" y="10" width="20" height="20" rx="6"/>',
+    )
+    // Canvas draws one circular radius; SVG must not stretch it per axis.
+    expect(svg).toContain(
+      '<rect data-ts-key="narrow" x="90" y="10" width="4" height="20" rx="2"/>',
+    )
+    expect(svg).toContain(
+      '<rect data-ts-key="short" x="100" y="10" width="20" height="4" rx="2"/>',
+    )
+    expect(svg).toContain(
+      '<rect data-ts-key="zero-width" x="125" y="10" width="0" height="20" rx="0"/>',
     )
   })
 
