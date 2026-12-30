@@ -476,6 +476,54 @@ describe('React adapter', () => {
     expect(target.children).toHaveLength(0)
   })
 
+  it.each([false, true])(
+    'preserves initial motion adoption across Activity, hydrated=%s',
+    async (hydrated) => {
+      const target = document.createElement('div')
+      document.body.append(target)
+      const adopted: boolean[] = []
+      const renderer = motion()
+      const mount = renderer.mount
+      renderer.mount = (container, options) => {
+        adopted.push(
+          container.firstElementChild?.matches('svg.ts-chart') ?? false,
+        )
+        return mount(container, options)
+      }
+      const chartFor = (mode: 'visible' | 'hidden') => (
+        <React.Activity mode={mode}>
+          <TooltipRendererChart
+            definition={definition}
+            renderer={renderer}
+            width={480}
+            height={260}
+            ariaLabel="Revenue"
+          />
+        </React.Activity>
+      )
+      const chart = chartFor('visible')
+      if (hydrated) target.innerHTML = renderToString(chart)
+      let root!: ReturnType<typeof hydrateRoot>
+      try {
+        await act(async () => {
+          root = hydrated ? hydrateRoot(target, chart) : createRoot(target)
+          if (!hydrated) root.render(chart)
+        })
+        await act(async () => {
+          root.render(chartFor('hidden'))
+        })
+        await act(async () => {
+          root.render(chartFor('visible'))
+        })
+        expect(adopted).toEqual([hydrated, hydrated])
+        expect(target.querySelector('svg.ts-chart')).not.toBeNull()
+      } finally {
+        await act(async () => root.unmount())
+        target.remove()
+      }
+    },
+  )
+
   it('keeps complete SSR markup and hydration identity in Strict Mode', async () => {
     const target = document.createElement('div')
     const chart = (

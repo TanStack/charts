@@ -181,6 +181,9 @@ export function RendererChartImplementation<
     if (!container) return
     adapter.update(hostOptions)
     if (!mountedRef.current) {
+      if (!container.firstElementChild && initialMarkupRef.current) {
+        container.innerHTML = initialMarkupRef.current
+      }
       adapter.mount(container)
       mountedRef.current = true
     }
