@@ -3326,6 +3326,76 @@ describe('renderer-neutral chart host', () => {
     host.destroy()
   })
 
+  it.each([undefined, portalExtension])(
+    'measures synced tooltips before positioning any of them (portal: %j)',
+    (portal) => {
+      const controller = createChartCursor<number, number>()
+      const cursorDefinition = defineChart(definition, {
+        cursor: { use: cursorHost, mode: 'focus', match: 'x', controller },
+        tooltip: {
+          use: tooltipExtension,
+          portal,
+          anchor: (_points, { focus }) => ({
+            x: 100 + 100 * focus.primary.xValue,
+            y: 80,
+          }),
+        },
+      })
+      const charts = [1, 2].map((index) => {
+        const container = document.createElement('div')
+        const fake = createFakeRenderer()
+        document.body.append(container)
+        vi.spyOn(fake.element, 'getBoundingClientRect').mockReturnValue(
+          new DOMRect(0, 0, 480, 260),
+        )
+        const host = mountChartRenderer(container, {
+          definition: cursorDefinition,
+          renderer: fake.renderer,
+          width: 480,
+          height: 260,
+          ariaLabel: `Synced chart ${index}`,
+        })
+        return { container, host }
+      })
+      const move = (x: number) =>
+        controller.setState({
+          anchor: 'value',
+          value: { x },
+          source: 'programmatic',
+          pinned: false,
+        })
+      try {
+        move(0)
+        const tooltips = [
+          ...document.querySelectorAll<HTMLElement>('.ts-chart-tooltip'),
+        ]
+        expect(tooltips).toHaveLength(2)
+        const initial = tooltips.map((element) => element.style.left)
+        const reads: string[][] = []
+        for (const element of tooltips) {
+          vi.spyOn(element, 'offsetWidth', 'get').mockImplementation(() => {
+            reads.push(tooltips.map((tooltip) => tooltip.style.left))
+            return 80
+          })
+        }
+
+        move(1)
+
+        expect(reads).toEqual([initial, initial])
+        for (const [index, element] of tooltips.entries()) {
+          expect(element.style.left).not.toBe(initial[index])
+          expect(element.hidden).toBe(false)
+          expect(element.style.visibility).toBe('')
+        }
+      } finally {
+        for (const { container, host } of charts) {
+          host.destroy()
+          container.remove()
+        }
+      }
+    },
+  )
+
   it('synchronizes semantic focus cursors across hosts without rendering again', () => {
     const controller = createChartCursor<number, number>()
     const cursorDefinition = defineChart(definition, {

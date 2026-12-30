@@ -1,9 +1,13 @@
 import {
-  placeTooltip,
+  measureTooltip,
   pointInBounds,
   sceneToClient,
   viewportBounds,
 } from './tooltip-position'
+import {
+  deferredPortalPosition,
+  positionTooltip,
+} from './tooltip-position-batch'
 import type {
   ChartTooltipPortalExtension,
   ChartTooltipPortalExtensionContext,
@@ -111,10 +115,13 @@ function createPortal(
     })
   }
 
-  function position(next: ChartTooltipPortalPositionContext) {
+  function preparePosition(next: ChartTooltipPortalPositionContext) {
     positionContext = next
     startListening()
     configureParent()
+  }
+
+  function measurePosition(next: ChartTooltipPortalPositionContext) {
     const anchor = sceneToClient(
       next.surface.element,
       next.scene.width,
@@ -128,23 +135,66 @@ function createPortal(
       boundary.bottom <= boundary.top ||
       !pointInBounds(anchor, boundary)
     ) {
-      hide(false)
-      return false
+      return
     }
+    return () =>
+      measureTooltip(
+        element,
+        anchor.x,
+        anchor.y,
+        boundary,
+        next.placement,
+        next.offset,
+      )
+  }
+
+  function show() {
     element.removeAttribute('hidden')
     if (usesPopover && !showPopover()) {
       popoverFailed = true
       moveToFallback()
     }
-    placeTooltip(
-      element,
-      anchor.x,
-      anchor.y,
-      boundary,
-      next.placement,
-      next.offset,
-    )
+  }
+
+  function position(next: ChartTooltipPortalPositionContext) {
+    preparePosition(next)
+    const measure = measurePosition(next)
+    if (!measure) {
+      hide(false)
+      return false
+    }
+    show()
+    measure()()
     return true
+  }
+
+  function deferPosition(next: ChartTooltipPortalPositionContext) {
+    preparePosition(next)
+    positionTooltip(() => {
+      if (positionContext !== next) return
+      const measure = measurePosition(next)
+      if (!measure) {
+        return () => {
+          if (positionContext === next) hide(false)
+        }
+      }
+      // An already open portal can be sized in the shared read phase.
+      // Opening a popover still has to happen before reading its dimensions.
+      const needsShow = element.hidden || (usesPopover && !popoverIsOpen())
+      const measurePlacement = () => {
+        if (positionContext !== next) return
+        const write = measure()
+        return () => {
+          if (positionContext === next) write()
+        }
+      }
+      if (!needsShow) return measurePlacement()
+      return () => {
+        if (positionContext !== next) return
+        show()
+        positionTooltip(measurePlacement)
+      }
+    })
   }
 
   function moveToFallback() {
@@ -202,12 +252,13 @@ function createPortal(
 
   configureParent()
 
-  return {
-    update(nextOptions) {
+  const instance = {
+    update(nextOptions: ChartTooltipPortalOptions) {
       options = nextOptions
       void options
     },
     position,
+    [deferredPortalPosition]: deferPosition,
     hide,
     destroy() {
       positionContext = undefined
@@ -221,4 +272,5 @@ function createPortal(
       delete element.dataset.tsChartTooltipPortal
     },
   }
+  return instance
 }

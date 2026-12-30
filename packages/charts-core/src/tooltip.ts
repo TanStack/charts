@@ -1,4 +1,8 @@
-import { placeTooltip } from './tooltip-position'
+import { measureTooltip } from './tooltip-position'
+import {
+  deferredPortalPosition,
+  positionTooltip,
+} from './tooltip-position-batch'
 import {
   createChartTooltipContent,
   orderChartTooltipPoints,
@@ -192,7 +196,7 @@ function createTooltipExtension<
       options,
       nextContext.focus,
     )
-    position()
+    position(!motionSnapshot)
     tooltipElement.style.removeProperty('visibility')
     if (motionSnapshot) {
       tooltipMotion?.afterPaint(tooltipElement, motionSnapshot, options.motion)
@@ -230,32 +234,50 @@ function createTooltipExtension<
     })
   }
 
-  function position() {
+  function position(defer = false) {
     if (!paintContext || !element || !anchor) return
+    const currentContext = paintContext
+    const currentElement = element
+    const placement = options.placement
+    const offset = options.offset
+    const { x, y } = anchor
     if (portalInstance) {
-      const visible = portalInstance.position({
-        scene: paintContext.scene,
-        surface: paintContext.surface,
+      const request = {
+        scene: currentContext.scene,
+        surface: currentContext.surface,
         anchor,
-        placement: options.placement,
-        offset: options.offset,
-      })
-      if (!visible) element.setAttribute('hidden', '')
+        placement,
+        offset,
+      }
+      if (
+        defer &&
+        deferredPortalPosition in portalInstance &&
+        typeof portalInstance[deferredPortalPosition] === 'function'
+      ) {
+        portalInstance[deferredPortalPosition](request)
+      } else if (!portalInstance.position(request)) {
+        currentElement.setAttribute('hidden', '')
+      }
       return
     }
-    placeTooltip(
-      element,
-      anchor.x,
-      anchor.y,
-      {
-        left: 0,
-        top: 0,
-        right: paintContext.scene.width,
-        bottom: paintContext.scene.height,
-      },
-      options.placement,
-      options.offset,
-    )
+    const measure = () => {
+      if (paintContext !== currentContext) return
+      return measureTooltip(
+        currentElement,
+        x,
+        y,
+        {
+          left: 0,
+          top: 0,
+          right: currentContext.scene.width,
+          bottom: currentContext.scene.height,
+        },
+        placement,
+        offset,
+      )
+    }
+    if (defer) positionTooltip(measure)
+    else measure()?.()
   }
 
   function syncPortal() {
