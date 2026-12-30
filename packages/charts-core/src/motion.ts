@@ -1175,11 +1175,12 @@ function paintMotionSvgFocus(
       focus && visible.size ? 'visible' : 'hidden',
     )
     element.querySelectorAll<SVGElement>('[data-ts-key]').forEach((child) => {
+      if (child.localName === 'defs') return
       const key = child.dataset.tsKey
-      child.setAttribute(
-        'visibility',
-        key && visible.has(key) ? 'visible' : 'hidden',
-      )
+      const visibility = key && visible.has(key) ? 'visible' : 'hidden'
+      if (child.getAttribute('visibility') !== visibility) {
+        child.setAttribute('visibility', visibility)
+      }
     })
   })
 }
