@@ -113,12 +113,14 @@ interface ChartSvgMotionFragmentContext<TDatum = unknown> {
   transition?: ChartMotionTransition
 }
 
+type CancelMotion = (preservePathEntrance?: boolean) => void
+
 interface ChartSvgMotionDriver<TDatum = unknown> {
   readonly id: string
   readonly initial: boolean | 'always'
   readonly resize: boolean
   readonly respectReducedMotion: boolean
-  animateSvg: (context: ChartSvgMotionContext<TDatum>) => () => void
+  animateSvg: (context: ChartSvgMotionContext<TDatum>) => CancelMotion
   animateSvgFragment: (
     context: ChartSvgMotionFragmentContext<TDatum>,
   ) => () => void
@@ -144,7 +146,7 @@ interface MotionTrack {
   values: MotionValueBinding[]
   apply: (values: readonly number[]) => void
   finish: () => void
-  cancel?: () => void
+  cancel?: CancelMotion
 }
 
 interface MotionAttribute {
@@ -281,8 +283,8 @@ function createSvgMotionRuntime(
       )
       const tracks = [
         ...createBarTracks(root, context.scene, points, timing, runtime),
-        ...createCartesianPathTracks(root, context.scene, timing),
-        ...createRadialPathTracks(root, context.scene, timing),
+        ...createPathEntranceTracks(root, context.scene, timing, false),
+        ...createPathEntranceTracks(root, context.scene, timing, true),
         ...createArcTracks(root, context.scene, timing),
       ]
       const presentation = createPresentationTracks(
@@ -814,7 +816,7 @@ function createMotionSvgChartRenderer<
     mount(container) {
       const adoptedRoot =
         container.firstElementChild?.matches('svg.ts-chart') ?? false
-      let cancelAnimation = () => {}
+      let cancelAnimation: CancelMotion = () => {}
       let cancelFocusAnimation = () => {}
       const visibleFocusGuides = new Set<'under' | 'over'>()
       let scene: ChartScene<TDatum, TXValue, TYValue> | undefined
@@ -985,7 +987,7 @@ function createMotionSvgChartRenderer<
           previousScene && viewportTranslationChanged(previousScene, nextScene),
         )
         const markup = renderSvg(nextScene, options)
-        cancelAnimation()
+        cancelAnimation(animate && !viewportMoved)
         const previousPresentation =
           presentationPoints ?? previousScene?.points ?? []
         cancelFocusAnimation()
@@ -1520,80 +1522,32 @@ function finishBarShapeGeometry(
   element.setAttribute('height', formatNumber(geometry.height))
 }
 
-function createCartesianPathTracks(
-  root: SVGSVGElement,
-  scene: ChartScene,
-  timingFor: TimingResolver,
-): MotionTrack[] {
-  const groups = [
-    ...root.querySelectorAll<SVGGElement>(
-      'g.ts-chart__line:not(.ts-chart__radial-line), g.ts-chart__area:not(.ts-chart__radial-area)',
-    ),
-  ]
-  return groups.map((group, seriesIndex) => {
-    const role: ChartMotionRole = group.classList.contains('ts-chart__area')
-      ? 'area'
-      : 'line'
-    const seriesKey =
-      group.getAttribute('data-ts-key') ?? `${role}:${seriesIndex}`
-    const timing = timingFor({
-      phase: 'enter',
-      role,
-      key: seriesKey,
-      markId: motionMarkId(scene, seriesKey),
-      seriesKey,
-      seriesIndex,
-      datumIndex: 0,
-      datumCount: 1,
-      datum: undefined,
-      point: undefined,
-    })
-    const horizontal = scenePathAffinity(scene, seriesKey) === 'y'
-    const baseline = resolvePathBaseline(scene, horizontal)
-    const previousTransform = group.getAttribute('transform')
-    group.dataset.tsMotionRole = role
-    const apply = (values: readonly number[]) => {
-      const progress = values[0] ?? 0
-      const transform = horizontal
-        ? `matrix(${formatNumber(progress)} 0 0 1 ${formatNumber(baseline * (1 - progress))} 0)`
-        : `matrix(1 0 0 ${formatNumber(progress)} 0 ${formatNumber(baseline * (1 - progress))})`
-      group.setAttribute(
-        'transform',
-        previousTransform ? `${previousTransform} ${transform}` : transform,
-      )
-    }
-    const cleanup = () => {
-      if (previousTransform === null) group.removeAttribute('transform')
-      else group.setAttribute('transform', previousTransform)
-      delete group.dataset.tsMotionRole
-    }
-    apply([0])
-    return {
-      ...timing,
-      values: bindMotionValues(undefined, [0], [1]),
-      apply,
-      finish: cleanup,
-      cancel: cleanup,
-    }
-  })
+// A repaint starts from the painted transform and animates its entrance suffix to identity.
+const pathEntranceTransforms = new WeakMap<Element, string>()
+
+function withPathEntranceTransform(base: string | null, entrance: string) {
+  return base ? `${base} ${entrance}` : entrance
 }
 
-function createRadialPathTracks(
+function createPathEntranceTracks(
   root: SVGSVGElement,
   scene: ChartScene,
   timingFor: TimingResolver,
+  radial: boolean,
 ): MotionTrack[] {
   const groups = [
     ...root.querySelectorAll<SVGGElement>(
-      'g.ts-chart__radial-line, g.ts-chart__radial-area, g.ts-chart__radial-dot',
+      radial
+        ? 'g.ts-chart__radial-line, g.ts-chart__radial-area, g.ts-chart__radial-dot'
+        : 'g.ts-chart__line:not(.ts-chart__radial-line), g.ts-chart__area:not(.ts-chart__radial-area)',
     ),
   ]
   return groups.map((group, seriesIndex) => {
     const role: ChartMotionRole = group.classList.contains(
-      'ts-chart__radial-area',
+      radial ? 'ts-chart__radial-area' : 'ts-chart__area',
     )
       ? 'area'
-      : group.classList.contains('ts-chart__radial-dot')
+      : radial && group.classList.contains('ts-chart__radial-dot')
         ? 'dot'
         : 'line'
     const seriesKey =
@@ -1610,14 +1564,20 @@ function createRadialPathTracks(
       datum: undefined,
       point: undefined,
     })
+    const horizontal = !radial && scenePathAffinity(scene, seriesKey) === 'y'
+    const baseline = radial ? 0 : resolvePathBaseline(scene, horizontal)
     const previousTransform = group.getAttribute('transform')
     group.dataset.tsMotionRole = role
     const apply = (values: readonly number[]) => {
       const progress = values[0] ?? 0
-      const transform = `scale(${formatNumber(progress)})`
+      const transform = radial
+        ? `scale(${formatNumber(progress)})`
+        : horizontal
+          ? `matrix(${formatNumber(progress)} 0 0 1 ${formatNumber(baseline * (1 - progress))} 0)`
+          : `matrix(1 0 0 ${formatNumber(progress)} 0 ${formatNumber(baseline * (1 - progress))})`
       group.setAttribute(
         'transform',
-        previousTransform ? `${previousTransform} ${transform}` : transform,
+        withPathEntranceTransform(previousTransform, transform),
       )
     }
     const cleanup = () => {
@@ -1631,7 +1591,14 @@ function createRadialPathTracks(
       values: bindMotionValues(undefined, [0], [1]),
       apply,
       finish: cleanup,
-      cancel: cleanup,
+      cancel(preservePathEntrance) {
+        if (preservePathEntrance) {
+          pathEntranceTransforms.set(
+            group,
+            radial ? 'scale(1)' : 'matrix(1 0 0 1 0 0)',
+          )
+        } else cleanup()
+      },
     }
   })
 }
@@ -2222,6 +2189,8 @@ function addUpdateTrack(
     !barPath &&
     addSemanticPathUpdateTrack(current, next, tracks, context, timingContext)
   const nextNames = new Set(next.getAttributeNames())
+  const pathEntrance = pathEntranceTransforms.get(current)
+  if (pathEntrance) nextNames.add('transform')
   for (const name of current.getAttributeNames()) {
     if (
       !nextNames.has(name) &&
@@ -2237,7 +2206,8 @@ function addUpdateTrack(
   for (const name of nextNames) {
     const target = next.getAttribute(name)
     const previous = current.getAttribute(name)
-    if (target === previous) continue
+    const entrance = name === 'transform' && pathEntrance
+    if (target === previous && !entrance) continue
     if ((barPath || semanticPath) && name === 'd') continue
     if (
       pointRollingSnap &&
@@ -2257,11 +2227,20 @@ function addUpdateTrack(
     }
     const parsed =
       motionAttributes.has(name) &&
-      (name === 'opacity' || (previous !== null && target !== null))
-        ? parseMotionAttribute(previous ?? '1', target ?? '1')
+      (name === 'opacity' ||
+        (previous !== null && (target !== null || entrance)))
+        ? parseMotionAttribute(
+            previous ?? '1',
+            entrance
+              ? withPathEntranceTransform(target, entrance)
+              : (target ?? '1'),
+          )
         : undefined
     if (parsed) attributes.push({ name, ...parsed, target })
-    else if (target !== null) current.setAttribute(name, target)
+    else if (entrance || target !== null) {
+      finishMotionAttributes(current, [{ name, target }])
+      if (entrance) pathEntranceTransforms.delete(current)
+    }
   }
 
   if (rollingTransform && timingContext && rolling) {
@@ -2294,9 +2273,13 @@ function addUpdateTrack(
 
   if (!attributes.length) return
 
+  const finish = () => {
+    if (pathEntrance) pathEntranceTransforms.delete(current)
+    finishMotionAttributes(current, attributes)
+  }
   timingContext ??= elementTimingContext(current, 'update', context.scene)
   if (!timingContext) {
-    finishMotionAttributes(current, attributes)
+    finish()
     return
   }
   timing ??=
@@ -2332,10 +2315,15 @@ function addUpdateTrack(
       }
     },
     finish() {
-      finishMotionAttributes(current, attributes)
+      finish()
       current.removeAttribute('data-ts-motion-role')
     },
-    cancel() {
+    cancel(preservePathEntrance) {
+      if (pathEntrance && !preservePathEntrance) {
+        pathEntranceTransforms.delete(current)
+        const transform = attributes.find(({ name }) => name === 'transform')
+        if (transform) finishMotionAttributes(current, [transform])
+      }
       current.removeAttribute('data-ts-motion-role')
     },
   })
@@ -3660,7 +3648,7 @@ function seriesElementForPoint(
 
 function finishMotionAttributes(
   element: Element,
-  attributes: readonly MotionAttribute[],
+  attributes: readonly Pick<MotionAttribute, 'name' | 'target'>[],
 ) {
   for (const attribute of attributes) {
     if (attribute.target === null) element.removeAttribute(attribute.name)
@@ -3964,7 +3952,7 @@ function runTracks(
   root: SVGElement,
   tracks: readonly MotionTrack[],
   lifecycle: { publish?: () => void; finish?: () => void } = {},
-) {
+): CancelMotion {
   const activeTracks = tracks.filter((track) => {
     if (!track.disabled) return true
     completeMotionTrack(track)
@@ -4031,12 +4019,12 @@ function runTracks(
   }
   frame = view.requestAnimationFrame(tick)
 
-  return () => {
+  return (preservePathEntrance) => {
     if (cancelled) return
     cancelled = true
     view.cancelAnimationFrame(frame)
     activeTracks.forEach((track) => {
-      if (!finished.has(track)) track.cancel?.()
+      if (!finished.has(track)) track.cancel?.(preservePathEntrance)
     })
     lifecycle.publish?.()
     root.dataset.tsMotionState = 'cancelled'

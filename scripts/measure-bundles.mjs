@@ -1368,7 +1368,7 @@ const entries = [
     'Interactive legend + DOM host',
     'benchmarks/entries/charts-interactive-legend.ts',
     'TanStack DOM host',
-    2.86328125,
+    2_938 / 1024,
     {
       rendererBoundary: 'svg',
       inputBoundary: {
@@ -1632,7 +1632,7 @@ const entries = [
   budgeted(
     'React line consumer + mark Canvas renderer',
     'benchmarks/entries/charts-react-line-mark-canvas.ts',
-    46_846 / 1024,
+    46_847 / 1024,
     {
       external: ['react', 'react/jsx-runtime', 'react-dom'],
       rendererBoundary: 'mixed',
@@ -1793,7 +1793,7 @@ const entries = [
   budgeted(
     'Motion SVG renderer',
     'benchmarks/entries/charts-motion-svg-renderer.ts',
-    23_301 / 1024,
+    23_391 / 1024,
     {
       rendererBoundary: 'svg',
       inputBoundary: {
@@ -1964,7 +1964,7 @@ const entries = [
   budgeted(
     'Direct D3 Delaunay + TanStack DOM host',
     'benchmarks/entries/charts-d3-delaunay-dom.ts',
-    45.244140625,
+    46_335 / 1024,
   ),
   measured('D3 array numeric kernel', 'benchmarks/entries/d3-array-kernel.ts'),
   measured(
