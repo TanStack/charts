@@ -1,5 +1,12 @@
 # @tanstack/lit-charts
 
+## 1.7.1
+
+### Patch Changes
+
+- Updated dependencies [[`8b8b161`](https://github.com/TanStack/charts/commit/8b8b1614e1c400945a3b469c348746fc8a0b85d4), [`04838d6`](https://github.com/TanStack/charts/commit/04838d697935923e120e8d419999ed4af9eea9d0), [`7068fc4`](https://github.com/TanStack/charts/commit/7068fc4b28d1efb5b3c848096338a0b83672a3aa), [`7f4c6f5`](https://github.com/TanStack/charts/commit/7f4c6f5f48d316b4febe8514ff0eedf0da53ca5b)]:
+  - @tanstack/charts@1.7.1
+
 ## 1.7.0
 
 ### Patch Changes
