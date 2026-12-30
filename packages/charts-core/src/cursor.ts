@@ -1,5 +1,6 @@
 import { type ChartCursorHostExtension } from './cursor-host-contract'
 import { valueKey } from './scales'
+import { batchTooltipPositions } from './tooltip-position-batch'
 export {
   chartPointFromNavigationOrder,
   chartPointFromSceneOrder,
@@ -49,7 +50,7 @@ export function createChartCursor<
       validateCursorState(resolved)
       if (Object.is(resolved, state)) return
       state = resolved
-      for (const listener of [...listeners]) listener()
+      batchTooltipPositions([...listeners])
     },
   }
 }

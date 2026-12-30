@@ -10,7 +10,7 @@ export {
   type TooltipSize,
 } from './tooltip-placement'
 
-export function placeTooltip(
+export function measureTooltip(
   tooltip: HTMLElement,
   anchorX: number,
   anchorY: number,
@@ -31,9 +31,11 @@ export function placeTooltip(
     placement,
     offset,
   )
-  tooltip.style.left = `${resolved.left}px`
-  tooltip.style.top = `${resolved.top}px`
-  tooltip.dataset.placement = resolved.placement
+  return () => {
+    tooltip.style.left = `${resolved.left}px`
+    tooltip.style.top = `${resolved.top}px`
+    tooltip.dataset.placement = resolved.placement
+  }
 }
 
 export function sceneToClient(
