@@ -356,7 +356,7 @@ Each entry records:
 | F-317 | Time-ranged bars cannot inset only their lane edges            | API                   | monitoring |
 | F-318 | HTML tooltip visibility had no delay lifecycle                 | API                   | resolved   |
 | F-319 | Dense point charts had no shipped spatial index                | API                   | monitoring |
-| F-320 | Vue renderer refs remounted the chart on update                 | API                   | resolved   |
+| F-320 | Vue renderer refs remounted the chart on update                | API                   | resolved   |
 
 ## Findings
 
@@ -9490,7 +9490,6 @@ Each entry records:
 - Friction: the large-data guide asked for a `spatialIndex`; core had none.
 - Decision: ship opt-in `gridSpatialIndex`, equal to the linear scan.
 - Verification: seeded tests compare it with `nearestPoint`.
-
 
 ### F-320 - Vue renderer refs remounted the chart on update
 
