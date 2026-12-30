@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "width": 288,
   "height": 192,
-  "sourceHash": "35d04ef2da80ea329654ebbece7f0c9c07c27d83a8ad5af39b2b03a4ee827448",
+  "sourceHash": "082a57a967a78f2d5b923895152016f34004e72c6766f12fe68703d1e06ee838",
   "assets": [
     {
       "id": "01-line-gaps",
@@ -171,8 +171,8 @@
     },
     {
       "id": "35-grouped-tooltip",
-      "sha256": "dc6033e24081e29a17bb58bdeb5f5c1b13c638f54fa4b26a1fe3ed504f8989fd",
-      "bytes": 30892
+      "sha256": "bb42d22fb3fa843ebf1db3221ad7eb4bb699e314a521ca2569abe063d603266d",
+      "bytes": 31000
     },
     {
       "id": "36-hierarchy-tree",
@@ -546,13 +546,13 @@
     },
     {
       "id": "118-token-usage-calendar",
-      "sha256": "a823d473fda26de3817c41551755b78d81ff7e71c4c2b251e8b2bd8e22b29527",
-      "bytes": 54458
+      "sha256": "3e7405f8abd317ae4b97845641ee1bb56af38a85b94a3f9e966d143ce8eba804",
+      "bytes": 55550
     },
     {
       "id": "119-stacked-bar-band-cursor",
-      "sha256": "6026285d9999725965c969d4865ee16ff9433df25e90ed93f60e2cbcfe6b4519",
-      "bytes": 9725
+      "sha256": "dd061d2e2637ac333f7dd07b3bd91ff9f3db41d74287afe19173f15827ca3280",
+      "bytes": 9740
     },
     {
       "id": "120-themed-interactive-area",

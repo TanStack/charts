@@ -381,6 +381,64 @@ describe('continuousCursor', () => {
     host.destroy()
     container.remove()
   })
+
+  it('clamps oversized continuous cursor label radii to half the shorter box edge', () => {
+    const container = document.createElement('div')
+    document.body.append(container)
+    const host = mountChart(container, {
+      definition: defineChart({
+        marks: [dot(rows, { x: 'x', y: 'y' })],
+        scales: {
+          x: { scale: scaleLinear().domain([0, 10]) },
+          y: { scale: scaleLinear().domain([0, 10]) },
+        },
+        controls: [
+          continuousCursor({
+            id: 'free',
+            position: controlledSignal<
+              ContinuousCursorPosition<number, number> | null,
+              ContinuousCursorChange<number, number>
+            >(null, () => {}),
+            xLabel: {
+              format: (value) => `X ${value.toFixed(1)}`,
+              radius: 40,
+            },
+          }),
+        ],
+        margin: { top: 20, right: 24, bottom: 40, left: 44 },
+        keyboard: false,
+      }),
+      width: 480,
+      height: 240,
+      ariaLabel: 'Clamped cursor label radius',
+    })
+    const scene = host.getScene()
+    const surface = container.querySelector<SVGSVGElement>('svg.ts-chart')!
+    const overlay = cursorOverlay(container)
+    mockBounds(surface, 480, 240)
+
+    overlay.dispatchEvent(
+      pointer(
+        'pointermove',
+        scene.chart.x + scene.chart.width / 2,
+        scene.chart.y + scene.chart.height / 2,
+      ),
+    )
+
+    const box = overlay.querySelector<SVGRectElement>(
+      '.ts-chart__continuous-cursor-x-label-box',
+    )
+    expect(box).not.toBeNull()
+    const width = Number(box?.getAttribute('width'))
+    const height = Number(box?.getAttribute('height'))
+    const rx = Number(box?.getAttribute('rx'))
+    const expected = Math.min(width, height) / 2
+    expect(expected).toBeLessThan(40)
+    expect(rx).toBe(expected)
+
+    host.destroy()
+    container.remove()
+  })
 })
 
 function numericDefinition(

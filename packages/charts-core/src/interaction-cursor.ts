@@ -688,7 +688,11 @@ function updateGuideElement(element: SVGElement, node: SceneNode) {
       setAttribute(element, 'y', node.y)
       setAttribute(element, 'width', node.width)
       setAttribute(element, 'height', node.height)
-      setAttribute(element, 'rx', node.radius)
+      setAttribute(
+        element,
+        'rx',
+        node.radius && Math.min(node.radius, node.width / 2, node.height / 2),
+      )
     } else {
       setAttribute(
         element,
