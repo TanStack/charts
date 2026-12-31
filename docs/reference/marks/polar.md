@@ -408,16 +408,20 @@ at an elbow 16 pixels outside the largest mapped radius. Each side places its
 text in one column outside its outermost visible elbow, so no connector crosses
 another label.
 
-A label is hidden when its side runs out of height or when its estimated text
-width would cross the left or right chart edge. When any label in a crowded
-group would move more than `maxShift` pixels, the lowest-priority label of
-that group hides, even if it moved less itself, and the group lays out again.
-Lower-priority labels hide first; on equal priority, the later row
-hides first, except that the width check hides the outermost-elbow label
-first because it sets the column. Edge containment is estimated, not
-guaranteed: widths come from the built-in text estimate used by static SVG,
-so rendered text, including common fonts, can extend a few pixels past the
-chart edge. Leave chart margin when that matters.
+A label is hidden when its side runs out of height, lowest priority first. When
+any label in a crowded group would move more than `maxShift` pixels, the
+lowest-priority label of that group hides, even if it moved less itself, and the
+group lays out again. In both cases, the later row hides first on equal
+priority.
+
+A label is also hidden when its estimated text width would cross the left or
+right chart edge. When the labels are too wide for the column, the mark compares
+the label with the outermost elbow and the widest label, and hides the one with
+lower priority. On equal priority, it hides the outermost one, because it sets
+the column. A narrower label with lower priority can therefore stay. Edge
+containment is estimated, not guaranteed: widths come from the built-in text
+estimate used by static SVG, so rendered text, including common fonts, can
+extend a few pixels past the chart edge. Leave chart margin when that matters.
 Hidden labels emit no nodes or interaction points, so pair the mark with a
 tooltip or legend when every slice name must stay available.
 
