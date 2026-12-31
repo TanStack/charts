@@ -357,6 +357,7 @@ Each entry records:
 | F-318 | HTML tooltip visibility had no delay lifecycle                 | API                   | resolved   |
 | F-319 | Dense point charts had no shipped spatial index                | API                   | monitoring |
 | F-320 | Vue renderer refs remounted the chart on update                | API                   | resolved   |
+| F-321 | Crowded pie labels overlapped                                  | API                   | resolved   |
 
 ## Findings
 
@@ -9504,3 +9505,17 @@ Each entry records:
   updates reuse the surface and a deliberate renderer swap still replaces it.
 - Verification: the focused test failed on SVG identity before the change and
   passes after it. It also verifies the label update and renderer replacement.
+
+### F-321 - Crowded pie labels overlapped
+
+- Status: resolved
+- Severity: medium
+- Owner: API
+- Observed in: issue #227, `radialRule` plus `radialText` labels of small
+  adjacent slices overlapped, so the application owned its own label layout
+- Decision: add `radialLabels`, which stacks labels in one column per side,
+  moves overlapping labels apart, and hides lower-priority labels that do not
+  fit the chart height, width, or optional `maxShift`.
+- Verification: layout and rendered tests cover spacing, bounds, priority
+  ties, connectors clear of other labels, stable keys, motion, and SVG,
+  Canvas, and React Native output.
