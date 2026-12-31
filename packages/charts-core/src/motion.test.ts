@@ -4921,6 +4921,7 @@ describe('radialLabels motion', () => {
     expect(toY).not.toBeCloseTo(from.y, 3)
     expect(Math.min(from.y, toY)).toBeLessThan(middleY)
     expect(middleY).toBeLessThan(Math.max(from.y, toY))
+    expect(middleD).toMatch(/^M-?[\d.]+,-?[\d.]+(?:L-?[\d.]+,-?[\d.]+){2}$/)
     expect(middleD).not.toBe(from.d)
     expect(middleD).not.toBe(toD)
     expect(label('Gone')).toBeNull()
